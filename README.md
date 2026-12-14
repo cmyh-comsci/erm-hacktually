@@ -1,3 +1,6 @@
+# THIS BRANCH MIGHT BE DISPOSED (TOO COMPLEX WITH CURRENT MAIN AND ATTEMPT TO BACKEND IMPLEMENTATION.)
+will save/keep here for reference
+
 # SakayKuliat
 
 A commuter-focused web app for navigating jeepney routes in Angeles City ("Kuliat"). Find routes, locate nearby terminals, check fares, and access maps offline.
