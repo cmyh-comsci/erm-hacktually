@@ -1,0 +1,72 @@
+/* ===== Theme tokens (route colors) ===== */
+:root {
+  --route-beige: #D8B480;
+  --route-grey: #6E767D;
+  --route-white: #F4F4F0;
+  --route-lavender: #8E7CC3;
+  --route-steel: #5B7083;
+  --route-green: #1E7E3E;
+  --route-maroon: #80182C;
+  --route-blue: #1D5BBF;
+  --route-orange: #D95D1E;
+  --route-yellow: #EAB308;
+  --route-pink: #D6336C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --route-beige: #E8C4A0;
+    --route-grey: #8E969D;
+    --route-white: #F8F8F4;
+    --route-lavender: #A89CE3;
+    --route-steel: #7B90A3;
+    --route-green: #4ADE80;
+    --route-maroon: #A0384C;
+    --route-blue: #3D7BEF;
+    --route-orange: #E97D3E;
+    --route-yellow: #F5C640;
+    --route-pink: #E6538C;
+  }
+}
+
+[data-theme="dark"] {
+  --route-beige: #E8C4A0;
+  --route-grey: #8E969D;
+  --route-white: #F8F8F4;
+  --route-lavender: #A89CE3;
+  --route-steel: #7B90A3;
+  --route-green: #4ADE80;
+  --route-maroon: #A0384C;
+  --route-blue: #3D7BEF;
+  --route-orange: #E97D3E;
+  --route-yellow: #F5C640;
+  --route-pink: #E6538C;
+}
+
+[data-theme="light"] {
+  --route-beige: #D8B480;
+  --route-grey: #6E767D;
+  --route-white: #F4F4F0;
+  --route-lavender: #8E7CC3;
+  --route-steel: #5B7083;
+  --route-green: #1E7E3E;
+  --route-maroon: #80182C;
+  --route-blue: #1D5BBF;
+  --route-orange: #D95D1E;
+  --route-yellow: #EAB308;
+  --route-pink: #D6336C;
+}
+
+/* ===== Layout ===== */
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+#map {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
