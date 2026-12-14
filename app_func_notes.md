@@ -84,6 +84,7 @@ Priary JSON skeleton for jeepney routing
 ======================================================
 # Main Design Language #
 GOAL:
+- mobile-first layout
 - simple and obvious
 - easy to understand
 - segmented with the main info
@@ -96,6 +97,14 @@ sakay_kuliat.css
 --route-card-colors: hsl(0, 0%, 100%);
 --border-color: hsl(220, 15%, 18%);
 --main-font: 'Atkinson Hyperlegible','DM Sans', sans-serif;
+
+<!-- AC Color Scheme -->
+--angeles-blue: #0038A8;   /* Economic potential (Philippine Royal Blue) */
+--angeles-red: #CE1126;    /* Struggle for freedom & martyrdom (Philippine Crimson Red) */
+--angeles-gold: #FCD116;   /* Golden Antipulu leaf - greatness & honor */
+--angeles-green: #008542;  /* Fertility of agricultural lands */
+--angeles-white: #FFFFFF;  /* Purity of intention & nobility of purpose */0
+--angeles-black: #1A1A1A;  /* Seal border & text */
 
 <!-- Main Colors of Jeep -->
 --jeep-beige: #D8B480;     /* Main Gate - Friendship / Korea Town */
