@@ -7,15 +7,15 @@ www.sakayangeles.ph
 +=+ How the route recommendation should work +=+
 1. User enters origin and destination
 2. System searches available route information
-    Stops, routes, transport modes, connections
+    Jeepney routes, ordered stops, and connections
 3. System identifies possible connections
-    Direct journey or multiple transport modes
+    Direct jeepney journey or one-transfer connection
 4. Recommended Journey
-    Board -> Ride -> ransfer -> Get off -> Walk
+    Board -> Ride -> Transfer (if needed) -> Get off -> Walk
 
 # Information #             # Example Field #
 Route Identifier            routeId
-Transport Mode              transportType
+Transport Mode              transportType (Jeepney only)
 Route Destination           destinationLabel
 Stops                       stops
 Boarding locations          boardingPoints
@@ -27,8 +27,8 @@ HTML5                       Application Structure
 CSS3                        Interface and responsive design
 JavaScript                  Route matching and application logic
 Local JSON data             Initial transportation route dataset
-localStroage                Save User preferences or recent searches
-Leaflet + OpenStreetMap     Optional interactive map
+localStorage                Save User preferences or recent searches
+Leaflet + OpenStreetMap     Interactive map of listed stop coordinates
 
 ==================================================================
 # Summary of Routes and Jeepney Colors #
@@ -119,3 +119,8 @@ sakay_kuliat.css
 --jeep-yellow: #EAB308;    /* Villa - Pampang */
 --jeep-pink: #D6336C;      /* Capaya - Angeles */
 
+
+
+## Route-data verification note
+
+The route records currently contain no source citations or verification dates. They are therefore marked `Needs Review` in the app. Add a credible source, date checked, and reviewer details to each route record before changing its status to `Verified`. The stop sequence is treated as directional by the route engine; reverse-direction service is not assumed.

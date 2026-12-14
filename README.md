@@ -1,65 +1,69 @@
 # SakayKuliat
 
-A commuter-focused web app for navigating jeepney routes in Angeles City ("Kuliat"). Find routes, locate nearby terminals, check fares, and access maps offline.
+**SakayKuliat** is a jeepney route guide for selected landmarks in Angeles City, Pampanga. It helps commuters explore the route records currently included in the project and view step-by-step boarding, riding, transfer, and drop-off guidance.
 
-> Built by **Team Hacktually** for the Hacktually hackathon.
+> **Route-data notice:** This is a prototype with a limited, locally maintained route dataset. Route records in the supplied dataset do not include verifiable source references or verification dates, so they are marked **Needs Review** in the application. Confirm route colors, signboards, terminals, stop order, and current service with local transport authorities or operators before relying on the information for travel. The map visualizes the listed landmarks and stop sequence; it is not an authoritative GPS trace of the road actually travelled.
 
----
+## Current Features
 
-## What It Does
+- **Jeepney Route Directory** — Browse 11 jeepney route records by listed body color and signboard.
+- **Journey Finder** — Select an origin and destination and view direct or one-transfer options when the ordered route data supports them.
+- **Step-by-Step Guidance** — View boarding points, route signboards, intermediate listed stops, transfer points, and drop-off guidance.
+- **Interactive Map** — View route-stop connections with Leaflet and OpenStreetMap. The line connects listed stop coordinates and should be treated as a visual guide, not verified road geometry.
+- **English / Filipino Interface** — Switch the interface language.
+- **Recent Searches and Route Feedback** — Save recent selections locally and record route feedback in the browser. Feedback is not sent to a server.
 
-- **Route Directory** — Browse 12 color-coded jeepney routes with key stops and fare estimates
-- **Nearest Terminal Finder** — Detect or pick your location to find the closest loading zones and matching routes
-- **Offline Maps** — Cache route maps for use without mobile data
+## Limitations
 
----
+- Jeepneys only; tricycle and bus routing are not included.
+- Coverage is limited to the landmarks and 11 jeepney route records in the local dataset.
+- No live vehicle tracking, live traffic, live service alerts, fare calculation, nearest-terminal GPS detection, or offline map-tile caching.
+- A route result means that the local dataset contains a matching ordered stop sequence; it does not guarantee that a jeepney is currently operating that route.
+- One-way stop order is assumed by the route-matching engine. Reverse-direction trips are not inferred.
+- Leaflet map tiles require an internet connection.
 
-## Tech Stack (High-Level)
+## Technology Stack
 
 | Layer | Technology |
-|-------|------------|
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Mapping | Leaflet + OpenStreetMap |
-| Data  | Local JSON + localStorage |
-| Offline | Tile caching |
-
-> Full technical specs, route data schema, design tokens, and color system documented in [`app_func_notes.md`](app_func_notes.md)
-
----
+|---|---|
+| Structure | HTML5 |
+| Styling | CSS3 |
+| Application logic | Vanilla JavaScript |
+| Map | Leaflet 1.9.4 + OpenStreetMap tiles |
+| Local data and preferences | JavaScript route data + browser localStorage |
 
 ## Project Structure
 
-```
-SakayKuliat/
-├── index.html           # Main entry point (no build step)
-├── app_func_notes.md    # Technical specs: routes, data schema, design tokens, CSS variables
-├── speaker_notes.md     # Hackathon presentation notes & design rationale
-└── README.md            # This file
+```text
+erm-hacktually-main/
+├── index.html
+├── sakay_kuliat_styles.css
+├── sakay_kuliat_js/
+│   ├── app-init.js
+│   ├── color-directory.js
+│   ├── journey-view.js
+│   ├── localization.js
+│   ├── route-engine.js
+│   ├── route-feedback.js
+│   ├── route-map.js
+│   ├── transit-data.js
+│   ├── trip-selector.js
+│   └── trip-shortcuts.js
+├── app_func_notes.md
+├── speaker_notes.md
+└── README.md
 ```
 
----
+## Run Locally
 
-## Quick Start
+Run from this directory using a local static server:
 
 ```bash
-git clone https://github.com/cmyh-comsci/erm-hacktually
-cd SakayKuliat
-
-# Serve locally (no build required)
-npx serve .     # or: python -m http.server 8000
-# Open http://localhost:3000 (or 8000)
+python -m http.server 8000
 ```
 
----
+Then open `http://localhost:8000`. The Leaflet library and OpenStreetMap tiles are loaded from the internet.
 
-## Team Hacktually
+## Team
 
-- **UI/UX & Design** — Human-centered, accessibility-first (4.5:1 contrast, 24px tap targets, keyboard-navigable)
-- **Frontend** — Vanilla JS, Leaflet maps, offline-first architecture
-- **Product** — Validated problem: commuters in Angeles City lack reliable jeepney route info
-
----
-
-## License
-
-MIT
+**Team Hacktually** — MINDCRAFT: Human by Design

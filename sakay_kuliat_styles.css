@@ -412,6 +412,7 @@ body  {
 #kuliat-map  {
     width: 100%;
     height: 220px;
+    min-height: 220px;
     background-color: #E5E7EB;
     transition: height 0.2s ease;
     z-index: 10;
