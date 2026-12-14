@@ -57,7 +57,7 @@ const UI_STRINGS = {
         stepRide: "STEP 2: SAKYAN AT MADADAANAN",
         stepTransfer: "STEP 3: BUMABA AT LUMIPAT",
         stepBoardNext: "STEP 4: SUMAKAY ULIT",
-        stepGetOff: "HULING HAKBANG: BUMABA DITO",
+        stepGetOff: "HULING STEP: BUMABA DITO",
         flagBtn: "I-report kung mali",
         flagPrompt: "Ano ang kailangang i-update sa rutang ito?",
         flagPlaceholder: "Dagdag na detalye (hal. lumipat ang sakayan)...",
