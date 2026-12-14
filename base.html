@@ -1024,6 +1024,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "M GATE - FRIENDSHIP",
             destinationLabel: "Main Gate - Friendship/Korea Town",
             stops: ["sm-clark", "astro-park", "friendship"],
+            geoJsonId: "friendship",
             boardingPoints: {
                 "sm-clark": {
                     en: "SM City Clark / Main Gate terminal bay along Perimeter Road (Don Juico Ave).",
@@ -1069,6 +1070,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "C'POINT - BALIBAGO - HI'WAY",
             destinationLabel: "Check Point - Balibago - Highway",
             stops: ["sm-clark", "astro-park", "auf", "jenra-mall", "pampang-market"],
+            geoJsonId: "balibago",
             boardingPoints: {
                 "sm-clark": {
                     en: "Board at SM City Clark / Checkpoint highway bay facing Balibago.",
@@ -1127,6 +1129,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "C'POINT - HENSONVILLE - HOLY",
             destinationLabel: "Check Point - Hensonville - Holy Rosary Church",
             stops: ["astro-park", "marisol", "hau", "holy-rosary"],
+            geoJsonId: "hensonville",
             boardingPoints: {
                 "astro-park": {
                     en: "Board near 21st Street / Checkpoint Balibago terminal.",
@@ -1176,6 +1179,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "SM - C'POINT - HOLY - HI'WAY",
             destinationLabel: "SM - C'Point - Holy - Hi'way",
             stops: ["sm-clark", "astro-park", "marisol", "auf", "jenra-mall", "hau", "holy-rosary"],
+            geoJsonId: "checkpoint-hau",
             boardingPoints: {
                 "sm-clark": {
                     en: "Board at SM City Clark Transport Terminal (Lavender jeep lane).",
@@ -1232,6 +1236,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "CLARK - MAIN GATE - DAU",
             destinationLabel: "Clark - Main Gate - Dau",
             stops: ["sm-clark", "astro-park", "dau-terminal"],
+            // geoJsonId: null (no GeoJSON file yet)
             boardingPoints: {
                 "sm-clark": {
                     en: "Board at SM City Clark Main Gate terminal facing Dau.",
@@ -1276,6 +1281,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "MARISOL - PAMPANG",
             destinationLabel: "Marisol - Pampang",
             stops: ["marisol", "auf", "jenra-mall", "hau", "holy-rosary", "pampang-market"],
+            geoJsonId: "marisol",
             boardingPoints: {
                 "marisol": {
                     en: "Board along Ninoy Aquino Ave / Marisol Village entrance.",
@@ -1327,6 +1333,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "SAPANG BATO - ANGELES",
             destinationLabel: "Sapang Bato - Angeles",
             stops: ["friendship", "pampang-market"],
+            geoJsonId: "sapangbato",
             boardingPoints: {
                 "friendship": {
                     en: "Board along Friendship Highway heading toward Angeles proper.",
@@ -1363,6 +1370,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "PANDAN - PAMPANG",
             destinationLabel: "Pandan - Pampang",
             stops: ["marquee-mall", "city-hall", "jenra-mall", "pampang-market"],
+            geoJsonId: "pandan",
             boardingPoints: {
                 "marquee-mall": {
                     en: "Board at Marquee Mall Jeepney Terminal (Blue route bay).",
@@ -1416,6 +1424,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "SUNSET - NEPO",
             destinationLabel: "Sunset - Nepo",
             stops: ["friendship", "nepo-mart"],
+            geoJsonId: "carmenville",
             boardingPoints: {
                 "friendship": {
                     en: "Board near Sunset Estate / Friendship Highway junction.",
@@ -1452,6 +1461,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "VILLA - PAMPANG",
             destinationLabel: "Villa - Pampang",
             stops: ["sm-telabastagan", "villa-teresa", "hau", "holy-rosary", "jenra-mall", "pampang-market"],
+            geoJsonId: "yellow",
             boardingPoints: {
                 "sm-telabastagan": {
                     en: "Board at SM City Telabastagan front highway bay.",
@@ -1511,6 +1521,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "CAPAYA - ANGELES",
             destinationLabel: "Capaya - Angeles",
             stops: ["city-hall", "jenra-mall"],
+            geoJsonId: "capaya",
             boardingPoints: {
                 "city-hall": {
                     en: "Board along Capaya / Magalang-Angeles road near City Hall / Citicenter.",
@@ -1547,6 +1558,7 @@ const SAKAY_KULIAT_DATA = {
             signboardLabel: "NEPO / HAU / JENRA TODA",
             destinationLabel: "Downtown Last-Mile Tricycle",
             stops: ["jenra-mall", "hau", "holy-rosary", "nepo-mart", "villa-teresa"],
+            // geoJsonId: null (no GeoJSON file yet)
             boardingPoints: {
                 "jenra-mall": {
                     en: "Walk to the licensed TODA tricycle queue beside Jenra Mall.",
@@ -1687,12 +1699,46 @@ const UI_STRINGS = {
 
 /**
  * ============================================================================
+ * GEOJSON ROUTE GEOMETRY LOADER
+ * Loads detailed route polylines from data/*.geojson (parallel, resilient)
+ * ============================================================================
+ */
+const routeGeometries = {}; // routeId -> [ [lat, lng], ... ]
+
+async function loadRouteGeometries() {
+    const routesWithGeo = SAKAY_KULIAT_DATA.routes.filter(r => r.geoJsonId);
+    const results = await Promise.allSettled(
+        routesWithGeo.map(route =>
+            fetch(`data/${route.geoJsonId}.geojson`)
+                .then(r => { if (!r.ok) throw new Error(`${route.geoJsonId}: ${r.status}`); return r.json(); })
+                .then(geojson => {
+                    const coords = geojson.features?.[0]?.geometry?.coordinates;
+                    if (!coords || !coords.length) throw new Error('No coordinates');
+                    // GeoJSON is [lng, lat], Leaflet needs [lat, lng]
+                    const latLngs = coords.map(([lng, lat]) => [lat, lng]);
+                    return { routeId: route.routeId, latLngs };
+                })
+        )
+    );
+
+    results.forEach((result, i) => {
+        if (result.status === 'fulfilled') {
+            routeGeometries[result.value.routeId] = result.value.latLngs;
+        } else {
+            console.warn('Failed to load GeoJSON:', routesWithGeo[i].geoJsonId, result.reason);
+        }
+    });
+}
+
+/**
+ * ============================================================================
  * 3. INITIALIZATION & LEAFLET + OPENSTREETMAP SETUP
  * ============================================================================
  */
-window.onload = function () {
+window.onload = async function () {
     populateLocationDropdowns();
     restoreSavedState();
+    await loadRouteGeometries(); // Load detailed route geometries first
     initLeafletMap();
     renderPresetsStrip();
     renderDirectoryView();
@@ -2021,6 +2067,7 @@ function computeConnections(originId, destId) {
 /**
  * ============================================================================
  * 7. MAP RENDERING (LEAFLET + BLOCK MARKERS A / T / B)
+ * Uses detailed GeoJSON geometries when available, falls back to landmark coords
  * ============================================================================
  */
 function updateMapForJourney(originId, destId, primaryOption) {
@@ -2057,22 +2104,22 @@ function updateMapForJourney(originId, destId, primaryOption) {
         const boardLm = getLandmarkById(leg.boardId);
         const alightLm = getLandmarkById(leg.alightId);
 
-        // Build polyline points between boardId and alightId using route stops
-        const startStopIdx = r.stops.indexOf(leg.boardId);
-        const endStopIdx = r.stops.indexOf(leg.alightId);
-        let segmentStopIds = [];
-
-        if (startStopIdx !== -1 && endStopIdx !== -1) {
-            segmentStopIds = startStopIdx <= endStopIdx
-                ? r.stops.slice(startStopIdx, endStopIdx + 1)
-                : r.stops.slice(endStopIdx, startStopIdx + 1).reverse();
-        } else {
-            segmentStopIds = [leg.boardId, leg.alightId];
-        }
-
-        const latLngs = segmentStopIds
-            .map(id => getLandmarkById(id)?.coords)
-            .filter(Boolean);
+        // Use detailed GeoJSON geometry if loaded for this route
+        const geoJsonLatLngs = routeGeometries[r.routeId];
+        let latLngs = geoJsonLatLngs || (() => {
+            // Fallback: build from landmark coordinates (sparse)
+            const startStopIdx = r.stops.indexOf(leg.boardId);
+            const endStopIdx = r.stops.indexOf(leg.alightId);
+            let segmentStopIds = [];
+            if (startStopIdx !== -1 && endStopIdx !== -1) {
+                segmentStopIds = startStopIdx <= endStopIdx
+                    ? r.stops.slice(startStopIdx, endStopIdx + 1)
+                    : r.stops.slice(endStopIdx, startStopIdx + 1).reverse();
+            } else {
+                segmentStopIds = [leg.boardId, leg.alightId];
+            }
+            return segmentStopIds.map(id => getLandmarkById(id)?.coords).filter(Boolean);
+        })();
 
         if (latLngs.length >= 2) {
             // Outer dark outline for high contrast on white/yellow/beige jeepney lines
