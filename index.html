@@ -4,23 +4,173 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SakayKuliat</title>
+
+    <!--
+    MINDCRAFT: Human-Centered Design for Public Transport in the Philippines
+
+    Basilio, Ned
+    Caranto, Crisiane 
+    Sagun, Camiyah Lei
+    Tamayo, Sedrick
+    -->
+
+    <!-- GOOGLE FONTS: Atkinson Hyperlegible, Barlow Condensed, IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+    
 </head>
 <body>
-    <header>
-        <h1>SakayKuliat</h1>
-        <nav>
-            <ul>
-                <li>
-                    <img src="" alt="">
-                </li>
-                <li>
-                    <img src="" alt="">
-                </li>
-                <li>
-                    <img src="" alt="">
-                </li>
-            </ul>
-        </nav>
+
+<!-- MAIN BODY OF SAKAYKULIAT-->
+<div class="app-shell">
+    <!-- This shows a tricolor bar above the app-->
+    <div class="civic-tricolor-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <!-- This contains the app's header with branding and language toggle (for those who cannot understand English)-->
+    <header class="app-header">
+        <div class="brand-lockup">
+            <div class="brand-emblem" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+                    <!--
+                    Icons:
+                    - Bus: https://iconmonstr.com/bus-1-svg/
+                    - Swap: https://iconmonstr.com/swap-1-svg/
+                    -->
+                    <rect x="4" y="5" width="16" height="12" rx="1"></rect>
+                    <path d="M4 11h16"></path>
+                    <path d="M8 5V3h8v2"></path>
+                    <circle cx="7.5" cy="14" r="1"></circle>
+                    <circle cx="16.5" cy="14" r="1"></circle>
+                    <path d="M6 17v3M18 17v3"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">SakayKuliat</h1>
+                <p class="brand-subtitle" id="header-subtitle">ANGELES CITY TRANSIT GUIDE</p>
+            </div>
+        </div>
+        <button type="button" class="lang-toggle" onclick="toggleLanguage()" aria-label="Switch language between English and Taglish">
+            <span id="lang-label">LANG</span>
+            <span class="lang-badge" id="lang-badge">EN</span>
+        </button>
     </header>
+
+    <!-- Main Content Area-->
+    <main id="view-finder" class="main-content">
+        <!-- Interactive Route Map Using Leaflet-->
+        <section class="map-card" aria-label="Interactive Route Map">
+            <div class="map-toolbar">
+                <div class="map-toolbar-title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FCD116" stroke-width="2" stroke-linecap="square">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                        <line x1="8" y1="2" x2="8" y2="18"></line>
+                        <line x1="16" y1="6" x2="16" y2="22"></line>
+                    </svg>
+                    <span id="map-header-text">ROUTE MAP PREVIEW</span>
+                </div>
+                <div class="map-actions">
+                    <button type="button" class="map-ctrl-btn" onclick="centerRouteMap()" id="btn-center-map">CENTER ROUTE</button>
+                    <button type="button" class="map-ctrl-btn" onclick="toggleMapSize()" id="btn-expand-map">EXPAND</button>
+                </div>
+            </div>
+            <div id="kuliat-map"></div>
+        </section>
+
+        <!-- Trip Planner Section-->
+        <section class="selector-panel" aria-label="Trip Planner">
+            <div class="input-group">
+                <label for="origin-select" class="input-label">
+                    <span class="dot-marker dot-origin"></span>
+                    <span id="label-origin">SAAN KA GALING / ORIGIN</span>
+                </label>
+                <div class="select-wrapper">
+                    <select id="origin-select" class="location-select" onchange="onLocationChange()"></select>
+                    <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Swap button (from origin to destination and vice versa)-->
+            <div class="swap-row">
+                <div class="divider-line"></div>
+                <button type="button" class="swap-btn" onclick="swapLocations()" aria-label="Swap origin and destination">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square">
+                        <path d="M7 4v16M7 4l-4 4M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"></path>
+                    </svg>
+                    <span id="btn-swap-text">SWAP</span>
+                </button>
+                <div class="divider-line"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="dest-select" class="input-label">
+                    <span class="dot-marker dot-dest"></span>
+                    <span id="label-dest">SAAN KA PUPUNTA / DESTINATION</span>
+                </label>
+                <div class="select-wrapper">
+                    <select id="dest-select" class="location-select" onchange="onLocationChange()"></select>
+                    <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Popular Routes and Recent Searches for Fast Route Selection -->
+            <div class="presets-section">
+                <div class="presets-heading" id="presets-heading">POPULAR ANGELES ROUTES & RECENT</div>
+                <div class="preset-scroll" id="preset-strip"></div>
+            </div>
+        </section>
+
+        <section id="journey-results-container" aria-live="polite" style="display: flex; flex-direction: column; gap: 16px;"></section>
+    </main>
+
+    <main id="view-directory" class="main-content hidden">
+        <div class="directory-header-box">
+            <h2 class="directory-title" id="dir-title">Angeles City Jeepney Color Guide</h2>
+            <p class="directory-desc" id="dir-desc">Match the body color and windshield signboard of the jeepney before boarding. Tap any route to load its stops.</p>
+        </div>
+        <div id="directory-list" style="display: flex; flex-direction: column; gap: 14px;"></div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main Navigation">
+        <button type="button" id="tab-finder" class="nav-tab active" onclick="switchView('finder')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+            <span id="nav-finder-text">Route Finder</span>
+        </button>
+        <button type="button" id="tab-directory" class="nav-tab" onclick="switchView('directory')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                <rect x="3" y="4" width="18" height="16" rx="1"></rect>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <line x1="9" y1="4" x2="9" y2="20"></line>
+            </svg>
+            <span id="nav-dir-text">Jeepney Colors (11)</span>
+        </button>
+    </nav>
+
+    <div id="toast-banner" class="toast-banner" role="status">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FCD116" stroke-width="2" stroke-linecap="square">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-text">Saved</span>
+    </div>
+</div>
+
+<script src="js/transit-data.js"></script>
+<script src="js/localization.js"></script>
+<script src="js/trip-selector.js"></script>
+<script src="js/trip-shortcuts.js"></script>
+<script src="js/route-engine.js"></script>
+<script src="js/route-map.js"></script>
+<script src="js/journey-view.js"></script>
+<script src="js/color-directory.js"></script>
+<script src="js/route-feedback.js"></script>
+<script src="js/app-init.js"></script>
+
 </body>
 </html>

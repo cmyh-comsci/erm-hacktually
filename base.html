@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SakayKuliat — Angeles City Commuter Guide</title>
+    
+    <!-- Google Fonts: Barlow Condensed (Signboards), Atkinson Hyperlegible (Instructions), IBM Plex Mono (Route Codes) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet.js CSS & JS for Interactive OpenStreetMap -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <style>
+        /* =====================================================================
+           SAKAYKULIAT DESIGN SYSTEM — TACTILE CIVIC SIGNBOARD
+        ====================================================================== */
+        :root {
+            /* Main Surface & Typography */
+            --surface-and-bg: hsl(40, 25%, 96%);
+            --route-card-colors: hsl(0, 0%, 100%);
+            --border-color: hsl(220, 15%, 18%);
+            --font-signboard: 'Barlow Condensed', sans-serif;
+            --font-body: 'Atkinson Hyperlegible', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+
+            /* Angeles City Civic Color Scheme */
+            --angeles-blue: #0038A8;
+            --angeles-red: #CE1126;
+            --angeles-gold: #FCD116;
+            --angeles-green: #008542;
+            --angeles-white: #FFFFFF;
+            --angeles-black: #1A1A1A;
+
+            /* Official Angeles City Jeepney Route Colors */
+            --jeep-beige: #D8B480;     /* Main Gate - Friendship / Korea Town */
+            --jeep-grey: #6E767D;      /* Check Point - Balibago - Highway */
+            --jeep-white: #F4F4F0;     /* Check Point - Hensonville - Holy Rosary Church */
+            --jeep-lavender: #8E7CC3;  /* SM - C'Point - Holy - Hi'way */
+            --jeep-steel: #5B7083;     /* Clark - Main Gate - Dau */
+            --jeep-green: #1E7E3E;     /* Marisol - Pampang */
+            --jeep-maroon: #80182C;    /* Sapang Bato - Angeles */
+            --jeep-blue: #1D5BBF;      /* Pandan - Pampang */
+            --jeep-orange: #D95D1E;    /* Sunset - Nepo */
+            --jeep-yellow: #EAB308;    /* Villa - Pampang */
+            --jeep-pink: #D6336C;      /* Capaya - Angeles */
+            --toda-teal: #0F766E;      /* TODA Tricycle Connector */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #E7E3DA;
+            color: var(--angeles-black);
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.45;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Mobile-First Frame (Max-width 480px centered on desktop, full width on phone) */
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: var(--surface-and-bg);
+            border-left: 2px solid var(--angeles-black);
+            border-right: 2px solid var(--angeles-black);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 84px; /* Space for fixed bottom switcher */
+        }
+
+        @media (max-width: 480px) {
+            .app-shell {
+                border-left: none;
+                border-right: none;
+            }
+        }
+
+        /* Angeles City Civic Tri-Color Bar */
+        .civic-tricolor-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            height: 6px;
+            width: 100%;
+            border-bottom: 2px solid var(--angeles-black);
+        }
+        .civic-tricolor-bar span:nth-child(1) { background-color: var(--angeles-blue); }
+        .civic-tricolor-bar span:nth-child(2) { background-color: var(--angeles-red); }
+        .civic-tricolor-bar span:nth-child(3) { background-color: var(--angeles-gold); }
+
+        /* Compact Civic Header */
+        .app-header {
+            background-color: var(--angeles-white);
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--angeles-black);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-emblem {
+            width: 40px;
+            height: 40px;
+            background-color: var(--angeles-gold);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 2px 2px 0 var(--angeles-black);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-family: var(--font-signboard);
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: var(--angeles-black);
+        }
+
+        .brand-subtitle {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: #4B5563;
+            margin-top: 2px;
+        }
+
+        /* Language Switcher Button (EN / TAGLISH) */
+        .lang-toggle {
+            min-height: 44px;
+            padding: 0 12px;
+            background-color: var(--surface-and-bg);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 2px 2px 0 var(--angeles-black);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--angeles-black);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s ease;
+        }
+
+        .lang-toggle:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0 var(--angeles-black);
+        }
+
+        .lang-badge {
+            background-color: var(--angeles-blue);
+            color: var(--angeles-white);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        /* Section Containers */
+        .main-content {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Origin & Destination Selector Panel */
+        .selector-panel {
+            background-color: var(--angeles-white);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 3px 3px 0 var(--angeles-black);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot-marker {
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--angeles-black);
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-origin { background-color: var(--angeles-green); }
+        .dot-dest { background-color: var(--angeles-red); }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .location-select {
+            width: 100%;
+            min-height: 48px;
+            padding: 10px 38px 10px 12px;
+            background-color: var(--surface-and-bg);
+            border: 2px solid var(--angeles-black);
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--angeles-black);
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .location-select:focus {
+            outline: none;
+            background-color: #FFFBEB;
+            border-color: var(--angeles-blue);
+        }
+
+        .select-chevron {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        /* Middle Swap Divider */
+        .swap-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 8px 0;
+            gap: 10px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 2px;
+            background-color: #E5E7EB;
+        }
+
+        .swap-btn {
+            min-width: 48px;
+            min-height: 40px;
+            padding: 0 12px;
+            background-color: var(--angeles-white);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 2px 2px 0 var(--angeles-black);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--angeles-black);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .swap-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0 var(--angeles-black);
+        }
+
+        /* Popular Presets & Recent Strip */
+        .presets-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px dashed #D1D5DB;
+        }
+
+        .presets-heading {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #4B5563;
+            margin-bottom: 8px;
+        }
+
+        .preset-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .preset-scroll::-webkit-scrollbar { display: none; }
+
+        .preset-chip {
+            flex-shrink: 0;
+            min-height: 40px;
+            padding: 6px 12px;
+            background-color: var(--surface-and-bg);
+            border: 2px solid var(--angeles-black);
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--angeles-black);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preset-chip:hover {
+            background-color: var(--angeles-gold);
+        }
+
+        .preset-chip.recent-chip {
+            background-color: #EFF6FF;
+            border-color: var(--angeles-blue);
+            color: var(--angeles-blue);
+        }
+
+        /* Interactive Leaflet Map Box */
+        .map-card {
+            background-color: var(--angeles-white);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 3px 3px 0 var(--angeles-black);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .map-toolbar {
+            padding: 8px 12px;
+            background-color: var(--angeles-black);
+            color: var(--angeles-white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .map-toolbar-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .map-ctrl-btn {
+            min-height: 32px;
+            padding: 4px 10px;
+            background-color: var(--angeles-white);
+            color: var(--angeles-black);
+            border: 1.5px solid var(--angeles-black);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .map-ctrl-btn:active {
+            background-color: var(--angeles-gold);
+        }
+
+        #kuliat-map {
+            width: 100%;
+            height: 220px;
+            background-color: #E5E7EB;
+            transition: height 0.2s ease;
+            z-index: 10;
+        }
+
+        #kuliat-map.expanded {
+            height: 340px;
+        }
+
+        /* Physical Laminated Jeepney Signboard Plate */
+        .signboard-plate {
+            border: 2px solid var(--angeles-black);
+            box-shadow: 2px 2px 0 var(--angeles-black);
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            position: relative;
+        }
+
+        .signboard-rivet {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            border: 1.5px solid currentColor;
+            opacity: 0.65;
+            flex-shrink: 0;
+        }
+
+        .signboard-text-wrap {
+            flex: 1;
+            text-align: center;
+        }
+
+        .signboard-color-tag {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.9;
+            display: block;
+        }
+
+        .signboard-route-name {
+            font-family: var(--font-signboard);
+            font-size: 24px;
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1.05;
+            letter-spacing: 0.03em;
+            margin-top: 2px;
+        }
+
+        /* Journey Card */
+        .journey-card {
+            background-color: var(--route-card-colors);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 3px 3px 0 var(--angeles-black);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .journey-card-header {
+            padding: 10px 14px;
+            background-color: var(--surface-and-bg);
+            border-bottom: 2px solid var(--angeles-black);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .journey-type-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border: 1.5px solid var(--angeles-black);
+            border-radius: 4px;
+            background-color: var(--angeles-white);
+            text-transform: uppercase;
+        }
+
+        .verified-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border: 1.5px solid var(--angeles-black);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .verified-pill.is-verified {
+            background-color: var(--angeles-green);
+            color: var(--angeles-white);
+        }
+
+        .verified-pill.needs-review {
+            background-color: var(--angeles-gold);
+            color: var(--angeles-black);
+        }
+
+        .journey-body {
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Vertical Strip Timeline */
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .timeline-step {
+            display: flex;
+            gap: 12px;
+            position: relative;
+            padding-bottom: 18px;
+        }
+
+        .timeline-step:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-rail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 28px;
+            flex-shrink: 0;
+        }
+
+        .step-node {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 2px solid var(--angeles-black);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            background-color: var(--angeles-white);
+        }
+
+        .step-line {
+            width: 4px;
+            flex: 1;
+            background-color: var(--angeles-black);
+            margin-top: 2px;
+            margin-bottom: -2px;
+        }
+
+        .timeline-step:last-child .step-line {
+            display: none;
+        }
+
+        .step-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .step-kicker {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #4B5563;
+        }
+
+        .step-headline {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--angeles-black);
+            margin-top: 2px;
+            line-height: 1.25;
+        }
+
+        .step-detail-box {
+            margin-top: 6px;
+            padding: 10px 12px;
+            background-color: var(--surface-and-bg);
+            border: 1.5px solid var(--angeles-black);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--angeles-black);
+        }
+
+        .pass-by-stops {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .stop-tag {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 2px 7px;
+            background-color: var(--angeles-white);
+            border: 1.5px solid #9CA3AF;
+            border-radius: 4px;
+            color: #374151;
+        }
+
+        /* Card Footer & Inline Flag Feedback */
+        .journey-footer {
+            padding: 10px 14px;
+            background-color: var(--surface-and-bg);
+            border-top: 2px solid var(--angeles-black);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .route-id-code {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #4B5563;
+        }
+
+        .flag-btn {
+            min-height: 36px;
+            padding: 4px 10px;
+            background-color: var(--angeles-white);
+            border: 1.5px solid var(--angeles-black);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--angeles-black);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .flag-btn:hover {
+            background-color: #FEE2E2;
+            border-color: var(--angeles-red);
+            color: var(--angeles-red);
+        }
+
+        /* Inline Feedback Drawer */
+        .feedback-drawer {
+            padding: 14px;
+            background-color: #FFFBEB;
+            border-top: 2px solid var(--angeles-black);
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feedback-drawer.open {
+            display: flex;
+        }
+
+        .feedback-select, .feedback-input {
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 10px;
+            border: 2px solid var(--angeles-black);
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-size: 14px;
+            background-color: var(--angeles-white);
+        }
+
+        .submit-flag-btn {
+            min-height: 44px;
+            background-color: var(--angeles-red);
+            color: var(--angeles-white);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 2px 2px 0 var(--angeles-black);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           VIEW 2: JEEPNEY COLOR DIRECTORY
+        ====================================================================== */
+        .directory-header-box {
+            background-color: var(--angeles-blue);
+            color: var(--angeles-white);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 3px 3px 0 var(--angeles-black);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .directory-title {
+            font-family: var(--font-signboard);
+            font-size: 24px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .directory-desc {
+            font-size: 14px;
+            margin-top: 4px;
+            opacity: 0.95;
+        }
+
+        .directory-card {
+            background-color: var(--angeles-white);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 3px 3px 0 var(--angeles-black);
+            border-radius: 8px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .use-route-btn {
+            min-height: 44px;
+            width: 100%;
+            background-color: var(--surface-and-bg);
+            border: 2px solid var(--angeles-black);
+            box-shadow: 2px 2px 0 var(--angeles-black);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--angeles-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .use-route-btn:hover {
+            background-color: var(--angeles-gold);
+        }
+
+        /* =====================================================================
+           FIXED BOTTOM SEGMENT SWITCHER (2 CLEAN VIEWS)
+        ====================================================================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--angeles-white);
+            border-top: 2px solid var(--angeles-black);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            z-index: 50;
+        }
+
+        .nav-tab {
+            min-height: 64px;
+            border: none;
+            background-color: var(--angeles-white);
+            color: #4B5563;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            border-right: 1px solid var(--angeles-black);
+        }
+
+        .nav-tab:last-child {
+            border-right: none;
+            border-left: 1px solid var(--angeles-black);
+        }
+
+        .nav-tab.active {
+            background-color: var(--angeles-gold);
+            color: var(--angeles-black);
+        }
+
+        /* Toast Banner */
+        .toast-banner {
+            position: fixed;
+            bottom: 76px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--angeles-black);
+            color: var(--angeles-white);
+            border: 2px solid var(--angeles-gold);
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            z-index: 60;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Angeles City Civic Tri-Color Accent Bar -->
+    <div class="civic-tricolor-bar" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <!-- Compact Civic Header -->
+    <header class="app-header">
+        <div class="brand-lockup">
+            <div class="brand-emblem" aria-hidden="true">
+                <!-- Inline SVG Jeepney Front Icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+                    <rect x="4" y="5" width="16" height="12" rx="1"></rect>
+                    <path d="M4 11h16"></path>
+                    <path d="M8 5V3h8v2"></path>
+                    <circle cx="7.5" cy="14" r="1"></circle>
+                    <circle cx="16.5" cy="14" r="1"></circle>
+                    <path d="M6 17v3M18 17v3"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">SakayKuliat</h1>
+                <p class="brand-subtitle" id="header-subtitle">ANGELES CITY TRANSIT GUIDE</p>
+            </div>
+        </div>
+
+        <button type="button" class="lang-toggle" onclick="toggleLanguage()" aria-label="Switch language between English and Taglish">
+            <span id="lang-label">LANG</span>
+            <span class="lang-badge" id="lang-badge">EN</span>
+        </button>
+    </header>
+
+    <!-- =====================================================================
+         VIEW 1: ROUTE FINDER (PRIMARY COMMUTER TOOL)
+    ====================================================================== -->
+    <main id="view-finder" class="main-content">
+
+        <!-- Interactive Leaflet + OpenStreetMap Strip -->
+        <section class="map-card" aria-label="Interactive Route Map">
+            <div class="map-toolbar">
+                <div class="map-toolbar-title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FCD116" stroke-width="2" stroke-linecap="square">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                        <line x1="8" y1="2" x2="8" y2="18"></line>
+                        <line x1="16" y1="6" x2="16" y2="22"></line>
+                    </svg>
+                    <span id="map-header-text">ROUTE MAP PREVIEW</span>
+                </div>
+                <div class="map-actions">
+                    <button type="button" class="map-ctrl-btn" onclick="centerRouteMap()" id="btn-center-map">CENTER ROUTE</button>
+                    <button type="button" class="map-ctrl-btn" onclick="toggleMapSize()" id="btn-expand-map">EXPAND</button>
+                </div>
+            </div>
+            <div id="kuliat-map"></div>
+        </section>
+        
+        <!-- Origin & Destination Selector -->
+        <section class="selector-panel" aria-label="Trip Planner">
+            <div class="input-group">
+                <label for="origin-select" class="input-label">
+                    <span class="dot-marker dot-origin"></span>
+                    <span id="label-origin">SAAN KA GALING / ORIGIN</span>
+                </label>
+                <div class="select-wrapper">
+                    <select id="origin-select" class="location-select" onchange="onLocationChange()"></select>
+                    <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="swap-row">
+                <div class="divider-line"></div>
+                <button type="button" class="swap-btn" onclick="swapLocations()" aria-label="Swap origin and destination">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square">
+                        <path d="M7 4v16M7 4l-4 4M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"></path>
+                    </svg>
+                    <span id="btn-swap-text">SWAP</span>
+                </button>
+                <div class="divider-line"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="dest-select" class="input-label">
+                    <span class="dot-marker dot-dest"></span>
+                    <span id="label-dest">SAAN KA PUPUNTA / DESTINATION</span>
+                </label>
+                <div class="select-wrapper">
+                    <select id="dest-select" class="location-select" onchange="onLocationChange()"></select>
+                    <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Quick Presets & Recent Searches -->
+            <div class="presets-section">
+                <div class="presets-heading" id="presets-heading">POPULAR ANGELES ROUTES & RECENT</div>
+                <div class="preset-scroll" id="preset-strip"></div>
+            </div>
+        </section>
+
+        <!-- Step-by-Step Commuter Journey Results -->
+        <section id="journey-results-container" aria-live="polite" style="display: flex; flex-direction: column; gap: 16px;">
+            <!-- Rendered dynamically by JS -->
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         VIEW 2: JEEPNEY COLOR DIRECTORY (ALL 11 OFFICIAL AC ROUTES)
+    ====================================================================== -->
+    <main id="view-directory" class="main-content hidden">
+        <div class="directory-header-box">
+            <h2 class="directory-title" id="dir-title">Angeles City Jeepney Color Guide</h2>
+            <p class="directory-desc" id="dir-desc">Match the body color and windshield signboard of the jeepney before boarding. Tap any route to load its stops.</p>
+        </div>
+
+        <div id="directory-list" style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Rendered dynamically by JS -->
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         BOTTOM SEGMENT SWITCHER (2 CLEAN VIEWS)
+    ====================================================================== -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+        <button type="button" id="tab-finder" class="nav-tab active" onclick="switchView('finder')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+            <span id="nav-finder-text">Route Finder</span>
+        </button>
+        <button type="button" id="tab-directory" class="nav-tab" onclick="switchView('directory')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                <rect x="3" y="4" width="18" height="16" rx="1"></rect>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <line x1="9" y1="4" x2="9" y2="20"></line>
+            </svg>
+            <span id="nav-dir-text">Jeepney Colors (11)</span>
+        </button>
+    </nav>
+
+    <!-- Toast Confirmation Banner -->
+    <div id="toast-banner" class="toast-banner" role="status">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FCD116" stroke-width="2" stroke-linecap="square">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-text">Saved</span>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. STRUCTURED LOCAL JSON DATASET — ANGELES CITY TRANSIT NETWORK
+ * Preserves schema: routeId, transportType, destinationLabel, stops,
+ * boardingPoints, dropOffPoints, verificationStatus + exact --jeep-* colors.
+ * ============================================================================
+ */
+const SAKAY_KULIAT_DATA = {
+    landmarks: [
+        { id: "sm-clark", name: "SM City Clark / Main Gate", shortName: "SM Clark", coords: [15.1674, 120.5802] },
+        { id: "astro-park", name: "Astro Park / Checkpoint", shortName: "Astro Park", coords: [15.1642, 120.5878] },
+        { id: "dau-terminal", name: "Dau Bus Terminal", shortName: "Dau Terminal", coords: [15.1768, 120.5891] },
+        { id: "friendship", name: "Friendship Highway / Korea Town", shortName: "Friendship", coords: [15.1618, 120.5562] },
+        { id: "marisol", name: "Marisol / Ninoy Aquino", shortName: "Marisol", coords: [15.1541, 120.5925] },
+        { id: "auf", name: "Angeles University Foundation (AUF)", shortName: "AUF", coords: [15.1456, 120.5948] },
+        { id: "hau", name: "Holy Angel University (HAU)", shortName: "HAU", coords: [15.1332, 120.5901] },
+        { id: "holy-rosary", name: "Holy Rosary Parish Church", shortName: "Holy Rosary", coords: [15.1346, 120.5878] },
+        { id: "jenra-mall", name: "Jenra Mall / Miranda", shortName: "Jenra Mall", coords: [15.1361, 120.5912] },
+        { id: "nepo-mart", name: "Nepo Mart / Quad", shortName: "Nepo Mart", coords: [15.1319, 120.5885] },
+        { id: "pampang-market", name: "Pampang Public Market", shortName: "Pampang Market", coords: [15.1415, 120.5798] },
+        { id: "city-hall", name: "Angeles City Hall", shortName: "City Hall", coords: [15.1585, 120.6088] },
+        { id: "marquee-mall", name: "Marquee Mall", shortName: "Marquee Mall", coords: [15.1614, 120.6095] },
+        { id: "sm-telabastagan", name: "SM City Telabastagan", shortName: "SM Telabastagan", coords: [15.1118, 120.6012] },
+        { id: "villa-teresa", name: "Villa Teresa / L&S", shortName: "Villa Teresa", coords: [15.1255, 120.5842] }
+    ],
+    routes: [
+        {
+            routeId: "JEEP-BEIGE-01",
+            transportType: "Jeepney",
+            colorName: "Beige",
+            colorHex: "#D8B480",
+            textInk: "#1A1A1A",
+            signboardLabel: "M GATE - FRIENDSHIP",
+            destinationLabel: "Main Gate - Friendship/Korea Town",
+            stops: ["sm-clark", "astro-park", "friendship"],
+            boardingPoints: {
+                "sm-clark": {
+                    en: "SM City Clark / Main Gate terminal bay along Perimeter Road (Don Juico Ave).",
+                    tl: "Sumakay sa SM Clark / Main Gate terminal sa may Perimeter Road (Don Juico Ave)."
+                },
+                "astro-park": {
+                    en: "Main Gate loading zone near Don Juico Ave entrance.",
+                    tl: "Mag-abang sa Main Gate loading zone malapit sa kanto ng Don Juico Ave."
+                },
+                "friendship": {
+                    en: "Wait along Friendship Highway / Korea Town commercial strip.",
+                    tl: "Mag-abang sa kahabaan ng Friendship Highway / Korea Town."
+                }
+            },
+            dropOffPoints: {
+                "friendship": {
+                    en: "Ask the driver to drop you off along Friendship Highway / Korea Town.",
+                    tl: "Sabihin sa driver 'Friendship / Korea Town lang po' sa Don Juico Ave."
+                },
+                "sm-clark": {
+                    en: "Alight at Main Gate / SM City Clark terminal.",
+                    tl: "Bumaba sa Main Gate / SM City Clark terminal."
+                },
+                "astro-park": {
+                    en: "Alight at Main Gate corner before Astro Park.",
+                    tl: "Bumaba sa kanto ng Main Gate bago mag-Astro Park."
+                }
+            },
+            pathCoordinates: [
+                [15.1674, 120.5802],
+                [15.1642, 120.5878],
+                [15.1631, 120.5680],
+                [15.1618, 120.5562]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-GREY-02",
+            transportType: "Jeepney",
+            colorName: "Grey",
+            colorHex: "#6E767D",
+            textInk: "#FFFFFF",
+            signboardLabel: "C'POINT - BALIBAGO - HI'WAY",
+            destinationLabel: "Check Point - Balibago - Highway",
+            stops: ["sm-clark", "astro-park", "auf", "jenra-mall", "pampang-market"],
+            boardingPoints: {
+                "sm-clark": {
+                    en: "Board at SM City Clark / Checkpoint highway bay facing Balibago.",
+                    tl: "Sumakay sa SM Clark / Checkpoint highway bay papuntang Balibago."
+                },
+                "astro-park": {
+                    en: "Wait along MacArthur Highway across Astro Park / Checkpoint.",
+                    tl: "Mag-abang sa MacArthur Highway sa tapat ng Astro Park / Checkpoint."
+                },
+                "auf": {
+                    en: "Board along MacArthur Highway in front of AUF.",
+                    tl: "Sumakay sa MacArthur Highway sa tapat ng AUF."
+                },
+                "jenra-mall": {
+                    en: "Wait near Jenra Mall / Plaridel St. corner.",
+                    tl: "Mag-abang malapit sa Jenra Mall / kanto ng Plaridel St."
+                },
+                "pampang-market": {
+                    en: "Board at Pampang Public Market / Crossing jeepney lane.",
+                    tl: "Sumakay sa Pampang Public Market / Crossing jeepney lane."
+                }
+            },
+            dropOffPoints: {
+                "auf": {
+                    en: "Alight at AUF pedestrian overpass along MacArthur Highway.",
+                    tl: "Bumaba sa AUF pedestrian overpass sa MacArthur Highway."
+                },
+                "jenra-mall": {
+                    en: "Alight at Jenra Mall / Miranda St. corner.",
+                    tl: "Bumaba sa Jenra Mall / kanto ng Miranda St."
+                },
+                "pampang-market": {
+                    en: "Alight at Pampang Public Market / Crossing.",
+                    tl: "Bumaba sa Pampang Public Market / Crossing."
+                },
+                "astro-park": {
+                    en: "Alight at Astro Park / Checkpoint corner.",
+                    tl: "Bumaba sa kanto ng Astro Park / Checkpoint."
+                }
+            },
+            pathCoordinates: [
+                [15.1674, 120.5802],
+                [15.1642, 120.5878],
+                [15.1456, 120.5948],
+                [15.1361, 120.5912],
+                [15.1415, 120.5798]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-WHITE-03",
+            transportType: "Jeepney",
+            colorName: "White",
+            colorHex: "#F4F4F0",
+            textInk: "#1A1A1A",
+            signboardLabel: "C'POINT - HENSONVILLE - HOLY",
+            destinationLabel: "Check Point - Hensonville - Holy Rosary Church",
+            stops: ["astro-park", "marisol", "hau", "holy-rosary"],
+            boardingPoints: {
+                "astro-park": {
+                    en: "Board near 21st Street / Checkpoint Balibago terminal.",
+                    tl: "Sumakay malapit sa 21st Street / Checkpoint Balibago terminal."
+                },
+                "marisol": {
+                    en: "Wait along Hensonville / Marisol inner road.",
+                    tl: "Mag-abang sa kalsada ng Hensonville / Marisol."
+                },
+                "hau": {
+                    en: "Wait outside HAU Main Gate on Sto. Rosario St.",
+                    tl: "Mag-abang sa labas ng HAU Main Gate sa Sto. Rosario St."
+                },
+                "holy-rosary": {
+                    en: "Board across Holy Rosary Parish Church plaza.",
+                    tl: "Sumakay sa tapat ng Holy Rosary Parish Church plaza."
+                }
+            },
+            dropOffPoints: {
+                "hau": {
+                    en: "Alight directly in front of Holy Angel University Main Gate.",
+                    tl: "Bumaba mismo sa tapat ng Holy Angel University Main Gate."
+                },
+                "holy-rosary": {
+                    en: "Alight at Holy Rosary Parish Church (Pisambang Maragul).",
+                    tl: "Bumaba sa Holy Rosary Parish Church (Pisambang Maragul)."
+                },
+                "astro-park": {
+                    en: "Alight at Checkpoint / Astro Park Balibago.",
+                    tl: "Bumaba sa Checkpoint / Astro Park Balibago."
+                }
+            },
+            pathCoordinates: [
+                [15.1642, 120.5878],
+                [15.1541, 120.5925],
+                [15.1346, 120.5878],
+                [15.1332, 120.5901]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-LAVENDER-04",
+            transportType: "Jeepney",
+            colorName: "Lavender",
+            colorHex: "#8E7CC3",
+            textInk: "#FFFFFF",
+            signboardLabel: "SM - C'POINT - HOLY - HI'WAY",
+            destinationLabel: "SM - C'Point - Holy - Hi'way",
+            stops: ["sm-clark", "astro-park", "marisol", "auf", "jenra-mall", "hau", "holy-rosary"],
+            boardingPoints: {
+                "sm-clark": {
+                    en: "Board at SM City Clark Transport Terminal (Lavender jeep lane).",
+                    tl: "Sumakay sa SM City Clark Transport Terminal (hanay ng Lavender jeep)."
+                },
+                "astro-park": {
+                    en: "Wait at Astro Park / Checkpoint loading shed.",
+                    tl: "Mag-abang sa waiting shed sa Astro Park / Checkpoint."
+                },
+                "auf": {
+                    en: "Board at AUF footbridge along MacArthur Highway.",
+                    tl: "Sumakay sa AUF footbridge sa MacArthur Highway."
+                },
+                "hau": {
+                    en: "Wait along Sto. Rosario St. in front of HAU.",
+                    tl: "Mag-abang sa Sto. Rosario St. sa tapat ng HAU."
+                }
+            },
+            dropOffPoints: {
+                "hau": {
+                    en: "Alight right at Holy Angel University Main Gate.",
+                    tl: "Bumaba mismo sa Holy Angel University Main Gate."
+                },
+                "holy-rosary": {
+                    en: "Alight beside Holy Rosary Parish Church.",
+                    tl: "Bumaba sa tabi ng Holy Rosary Parish Church."
+                },
+                "auf": {
+                    en: "Alight at AUF Pedestrian Overpass.",
+                    tl: "Bumaba sa AUF Pedestrian Overpass."
+                },
+                "sm-clark": {
+                    en: "Final drop-off at SM City Clark Terminal.",
+                    tl: "Bumaba sa SM City Clark Terminal."
+                }
+            },
+            pathCoordinates: [
+                [15.1674, 120.5802],
+                [15.1642, 120.5878],
+                [15.1541, 120.5925],
+                [15.1456, 120.5948],
+                [15.1361, 120.5912],
+                [15.1332, 120.5901],
+                [15.1346, 120.5878]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-STEEL-05",
+            transportType: "Jeepney",
+            colorName: "Steel",
+            colorHex: "#5B7083",
+            textInk: "#FFFFFF",
+            signboardLabel: "CLARK - MAIN GATE - DAU",
+            destinationLabel: "Clark - Main Gate - Dau",
+            stops: ["sm-clark", "astro-park", "dau-terminal"],
+            boardingPoints: {
+                "sm-clark": {
+                    en: "Board at SM City Clark Main Gate terminal facing Dau.",
+                    tl: "Sumakay sa SM City Clark Main Gate terminal papuntang Dau."
+                },
+                "astro-park": {
+                    en: "Board on the northbound lane of MacArthur Hwy across Astro Park.",
+                    tl: "Sumakay sa northbound lane ng MacArthur Hwy sa tapat ng Astro Park."
+                },
+                "dau-terminal": {
+                    en: "Board outside Dau Bus Terminal entrance along MacArthur Hwy.",
+                    tl: "Sumakay sa labas ng Dau Bus Terminal sa MacArthur Hwy."
+                }
+            },
+            dropOffPoints: {
+                "dau-terminal": {
+                    en: "Alight at Dau Common Bus Terminal entrance.",
+                    tl: "Bumaba sa entrance ng Dau Common Bus Terminal."
+                },
+                "sm-clark": {
+                    en: "Alight at SM City Clark / Main Gate overpass.",
+                    tl: "Bumaba sa SM City Clark / Main Gate overpass."
+                },
+                "astro-park": {
+                    en: "Alight at Astro Park / Main Gate rotunda.",
+                    tl: "Bumaba sa Astro Park / Main Gate rotunda."
+                }
+            },
+            pathCoordinates: [
+                [15.1674, 120.5802],
+                [15.1642, 120.5878],
+                [15.1768, 120.5891]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-GREEN-06",
+            transportType: "Jeepney",
+            colorName: "Green",
+            colorHex: "#1E7E3E",
+            textInk: "#FFFFFF",
+            signboardLabel: "MARISOL - PAMPANG",
+            destinationLabel: "Marisol - Pampang",
+            stops: ["marisol", "auf", "jenra-mall", "hau", "holy-rosary", "pampang-market"],
+            boardingPoints: {
+                "marisol": {
+                    en: "Board along Ninoy Aquino Ave / Marisol Village entrance.",
+                    tl: "Sumakay sa Ninoy Aquino Ave / entrance ng Marisol Village."
+                },
+                "auf": {
+                    en: "Wait along MacArthur Highway near AUF.",
+                    tl: "Mag-abang sa MacArthur Highway malapit sa AUF."
+                },
+                "hau": {
+                    en: "Board outside HAU / Sto. Entierro St.",
+                    tl: "Sumakay sa labas ng HAU / Sto. Entierro St."
+                },
+                "pampang-market": {
+                    en: "Board at Pampang Public Market jeepney stand.",
+                    tl: "Sumakay sa sakayan sa Pampang Public Market."
+                }
+            },
+            dropOffPoints: {
+                "hau": {
+                    en: "Alight at Holy Angel University / Sto. Entierro.",
+                    tl: "Bumaba sa Holy Angel University / Sto. Entierro."
+                },
+                "pampang-market": {
+                    en: "Final drop-off at Pampang Public Market.",
+                    tl: "Bumaba sa Pampang Public Market."
+                },
+                "jenra-mall": {
+                    en: "Alight near Jenra Mall / Plaridel St.",
+                    tl: "Bumaba malapit sa Jenra Mall / Plaridel St."
+                }
+            },
+            pathCoordinates: [
+                [15.1541, 120.5925],
+                [15.1456, 120.5948],
+                [15.1361, 120.5912],
+                [15.1332, 120.5901],
+                [15.1346, 120.5878],
+                [15.1415, 120.5798]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-MAROON-07",
+            transportType: "Jeepney",
+            colorName: "Maroon",
+            colorHex: "#80182C",
+            textInk: "#FFFFFF",
+            signboardLabel: "SAPANG BATO - ANGELES",
+            destinationLabel: "Sapang Bato - Angeles",
+            stops: ["friendship", "pampang-market"],
+            boardingPoints: {
+                "friendship": {
+                    en: "Board along Friendship Highway heading toward Angeles proper.",
+                    tl: "Sumakay sa Friendship Highway papuntang Angeles bayan."
+                },
+                "pampang-market": {
+                    en: "Board at Pampang Public Market Sapang Bato terminal.",
+                    tl: "Sumakay sa terminal ng Sapang Bato sa Pampang Public Market."
+                }
+            },
+            dropOffPoints: {
+                "pampang-market": {
+                    en: "Final terminal drop-off at Pampang Public Market.",
+                    tl: "Bumaba sa dulo ng biyahe sa Pampang Public Market."
+                },
+                "friendship": {
+                    en: "Alight along Friendship Highway / Korea Town.",
+                    tl: "Bumaba sa Friendship Highway / Korea Town."
+                }
+            },
+            pathCoordinates: [
+                [15.1618, 120.5562],
+                [15.1510, 120.5680],
+                [15.1415, 120.5798]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-BLUE-08",
+            transportType: "Jeepney",
+            colorName: "Blue",
+            colorHex: "#1D5BBF",
+            textInk: "#FFFFFF",
+            signboardLabel: "PANDAN - PAMPANG",
+            destinationLabel: "Pandan - Pampang",
+            stops: ["marquee-mall", "city-hall", "jenra-mall", "pampang-market"],
+            boardingPoints: {
+                "marquee-mall": {
+                    en: "Board at Marquee Mall Jeepney Terminal (Blue route bay).",
+                    tl: "Sumakay sa Marquee Mall Jeepney Terminal (hanay ng Blue jeep)."
+                },
+                "city-hall": {
+                    en: "Wait outside Angeles City Hall waiting shed.",
+                    tl: "Mag-abang sa waiting shed sa labas ng Angeles City Hall."
+                },
+                "jenra-mall": {
+                    en: "Board along Sto. Entierro St. near Jenra Mall.",
+                    tl: "Sumakay sa Sto. Entierro St. malapit sa Jenra Mall."
+                },
+                "pampang-market": {
+                    en: "Board at Pampang Public Market Pandan terminal.",
+                    tl: "Sumakay sa Pandan terminal sa Pampang Public Market."
+                }
+            },
+            dropOffPoints: {
+                "jenra-mall": {
+                    en: "Alight near Jenra Mall / Sto. Entierro corner.",
+                    tl: "Bumaba malapit sa Jenra Mall / kanto ng Sto. Entierro."
+                },
+                "pampang-market": {
+                    en: "Alight at Pampang Public Market.",
+                    tl: "Bumaba sa Pampang Public Market."
+                },
+                "city-hall": {
+                    en: "Alight right in front of Angeles City Hall.",
+                    tl: "Bumaba mismo sa tapat ng Angeles City Hall."
+                },
+                "marquee-mall": {
+                    en: "Final drop-off at Marquee Mall Transport Terminal.",
+                    tl: "Bumaba sa Marquee Mall Transport Terminal."
+                }
+            },
+            pathCoordinates: [
+                [15.1614, 120.6095],
+                [15.1585, 120.6088],
+                [15.1361, 120.5912],
+                [15.1415, 120.5798]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-ORANGE-09",
+            transportType: "Jeepney",
+            colorName: "Orange",
+            colorHex: "#D95D1E",
+            textInk: "#FFFFFF",
+            signboardLabel: "SUNSET - NEPO",
+            destinationLabel: "Sunset - Nepo",
+            stops: ["friendship", "nepo-mart"],
+            boardingPoints: {
+                "friendship": {
+                    en: "Board near Sunset Estate / Friendship Highway junction.",
+                    tl: "Sumakay malapit sa Sunset Estate / kanto ng Friendship Highway."
+                },
+                "nepo-mart": {
+                    en: "Board at Nepo Mart terminal along Teresa Ave.",
+                    tl: "Sumakay sa Nepo Mart terminal sa Teresa Ave."
+                }
+            },
+            dropOffPoints: {
+                "nepo-mart": {
+                    en: "Alight at Nepo Mart / Nepo Quad entrance.",
+                    tl: "Bumaba sa entrance ng Nepo Mart / Nepo Quad."
+                },
+                "friendship": {
+                    en: "Alight near Sunset / Friendship Highway.",
+                    tl: "Bumaba malapit sa Sunset / Friendship Highway."
+                }
+            },
+            pathCoordinates: [
+                [15.1618, 120.5562],
+                [15.1465, 120.5720],
+                [15.1319, 120.5885]
+            ],
+            verificationStatus: "Needs Review"
+        },
+        {
+            routeId: "JEEP-YELLOW-10",
+            transportType: "Jeepney",
+            colorName: "Yellow",
+            colorHex: "#EAB308",
+            textInk: "#1A1A1A",
+            signboardLabel: "VILLA - PAMPANG",
+            destinationLabel: "Villa - Pampang",
+            stops: ["sm-telabastagan", "villa-teresa", "hau", "holy-rosary", "jenra-mall", "pampang-market"],
+            boardingPoints: {
+                "sm-telabastagan": {
+                    en: "Board at SM City Telabastagan front highway bay.",
+                    tl: "Sumakay sa harap ng SM City Telabastagan highway bay."
+                },
+                "villa-teresa": {
+                    en: "Wait along Villa Teresa / L&S Subdivision main road.",
+                    tl: "Mag-abang sa main road ng Villa Teresa / L&S Subdivision."
+                },
+                "hau": {
+                    en: "Wait along Sto. Rosario St. across Holy Angel University.",
+                    tl: "Mag-abang sa Sto. Rosario St. sa tapat ng Holy Angel University."
+                },
+                "jenra-mall": {
+                    en: "Board along Rizal St. / Jenra Mall.",
+                    tl: "Sumakay sa Rizal St. / Jenra Mall."
+                }
+            },
+            dropOffPoints: {
+                "hau": {
+                    en: "Alight directly at Holy Angel University gate.",
+                    tl: "Bumaba mismo sa gate ng Holy Angel University."
+                },
+                "holy-rosary": {
+                    en: "Alight near Holy Rosary Parish Church.",
+                    tl: "Bumaba malapit sa Holy Rosary Parish Church."
+                },
+                "jenra-mall": {
+                    en: "Alight at Jenra Mall / Rizal St.",
+                    tl: "Bumaba sa Jenra Mall / Rizal St."
+                },
+                "pampang-market": {
+                    en: "Final drop-off at Pampang Public Market.",
+                    tl: "Bumaba sa Pampang Public Market."
+                },
+                "sm-telabastagan": {
+                    en: "Alight in front of SM City Telabastagan.",
+                    tl: "Bumaba sa harap ng SM City Telabastagan."
+                }
+            },
+            pathCoordinates: [
+                [15.1118, 120.6012],
+                [15.1255, 120.5842],
+                [15.1332, 120.5901],
+                [15.1346, 120.5878],
+                [15.1361, 120.5912],
+                [15.1415, 120.5798]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "JEEP-PINK-11",
+            transportType: "Jeepney",
+            colorName: "Pink",
+            colorHex: "#D6336C",
+            textInk: "#FFFFFF",
+            signboardLabel: "CAPAYA - ANGELES",
+            destinationLabel: "Capaya - Angeles",
+            stops: ["city-hall", "jenra-mall"],
+            boardingPoints: {
+                "city-hall": {
+                    en: "Board along Capaya / Magalang-Angeles road near City Hall / Citicenter.",
+                    tl: "Sumakay sa Capaya / Magalang-Angeles road malapit sa City Hall / Citicenter."
+                },
+                "jenra-mall": {
+                    en: "Board at Plaridel St. / Jenra Mall Capaya terminal.",
+                    tl: "Sumakay sa Capaya terminal sa Plaridel St. / Jenra Mall."
+                }
+            },
+            dropOffPoints: {
+                "jenra-mall": {
+                    en: "Alight at Plaridel St. / Jenra Mall downtown area.",
+                    tl: "Bumaba sa Plaridel St. / Jenra Mall bayan."
+                },
+                "city-hall": {
+                    en: "Alight near Angeles City Hall / Citicenter.",
+                    tl: "Bumaba malapit sa Angeles City Hall / Citicenter."
+                }
+            },
+            pathCoordinates: [
+                [15.1585, 120.6088],
+                [15.1470, 120.5990],
+                [15.1361, 120.5912]
+            ],
+            verificationStatus: "Verified"
+        },
+        {
+            routeId: "TRIC-TODA-12",
+            transportType: "Tricycle",
+            colorName: "TODA",
+            colorHex: "#0F766E",
+            textInk: "#FFFFFF",
+            signboardLabel: "NEPO / HAU / JENRA TODA",
+            destinationLabel: "Downtown Last-Mile Tricycle",
+            stops: ["jenra-mall", "hau", "holy-rosary", "nepo-mart", "villa-teresa"],
+            boardingPoints: {
+                "jenra-mall": {
+                    en: "Walk to the licensed TODA tricycle queue beside Jenra Mall.",
+                    tl: "Maglakad sa pila ng TODA tricycle sa tabi ng Jenra Mall."
+                },
+                "hau": {
+                    en: "Hail a licensed tricycle outside HAU side gate.",
+                    tl: "Pumara ng tricycle sa labas ng side gate ng HAU."
+                },
+                "holy-rosary": {
+                    en: "Board at the TODA stand near Holy Rosary Church.",
+                    tl: "Sumakay sa TODA stand malapit sa Holy Rosary Church."
+                },
+                "nepo-mart": {
+                    en: "Board at Nepo Quad Tricycle Terminal beside 7-Eleven.",
+                    tl: "Sumakay sa Nepo Quad Tricycle Terminal sa tabi ng 7-Eleven."
+                },
+                "villa-teresa": {
+                    en: "Hail a TODA tricycle inside Villa Teresa / L&S Subdivision.",
+                    tl: "Pumara ng TODA tricycle sa loob ng Villa Teresa / L&S Subdivision."
+                }
+            },
+            dropOffPoints: {
+                "nepo-mart": {
+                    en: "Direct drop-off at Nepo Mart / Nepo Quad entrance.",
+                    tl: "Ibaba ka mismo sa entrance ng Nepo Mart / Nepo Quad."
+                },
+                "hau": {
+                    en: "Direct drop-off at Holy Angel University gate.",
+                    tl: "Ibaba ka mismo sa gate ng Holy Angel University."
+                },
+                "villa-teresa": {
+                    en: "Direct drop-off inside Villa Teresa / L&S Subdivision.",
+                    tl: "Ibaba ka mismo sa loob ng Villa Teresa / L&S Subdivision."
+                },
+                "jenra-mall": {
+                    en: "Drop-off at Jenra Mall / Miranda St.",
+                    tl: "Bumaba sa Jenra Mall / Miranda St."
+                }
+            },
+            pathCoordinates: [
+                [15.1361, 120.5912],
+                [15.1346, 120.5878],
+                [15.1332, 120.5901],
+                [15.1319, 120.5885],
+                [15.1255, 120.5842]
+            ],
+            verificationStatus: "Verified"
+        }
+    ]
+};
+
+/**
+ * ============================================================================
+ * 2. APP STATE & BILINGUAL DICTIONARY (EN / TAGLISH)
+ * ============================================================================
+ */
+let currentLang = "en"; // "en" or "tl"
+let mapInstance = null;
+let mapLayerGroup = null;
+let currentBounds = null;
+
+const POPULAR_PRESETS = [
+    { origin: "sm-clark", dest: "hau", label: "SM Clark → HAU" },
+    { origin: "marquee-mall", dest: "pampang-market", label: "Marquee → Pampang" },
+    { origin: "dau-terminal", dest: "nepo-mart", label: "Dau → Nepo Mart" },
+    { origin: "sm-telabastagan", dest: "hau", label: "Telabastagan → HAU" }
+];
+
+const UI_STRINGS = {
+    en: {
+        subtitle: "ANGELES CITY TRANSIT GUIDE",
+        originLabel: "ORIGIN / STARTING POINT",
+        destLabel: "DESTINATION / WHERE TO",
+        swapBtn: "SWAP",
+        presetsHeading: "POPULAR ANGELES ROUTES & RECENT",
+        mapHeader: "ROUTE MAP PREVIEW",
+        centerMap: "CENTER ROUTE",
+        expandMap: "EXPAND",
+        collapseMap: "COMPACT",
+        navFinder: "Route Finder",
+        navDir: "Jeepney Colors (11)",
+        dirTitle: "Angeles City Jeepney Color Guide",
+        dirDesc: "Match the body color and windshield signboard of the jeepney before boarding. Tap any route to load its stops.",
+        useRoute: "Use This Route in Finder",
+        directRide: "DIRECT RIDE (1 VEHICLE)",
+        oneTransfer: "1 TRANSFER REQUIRED",
+        verified: "VERIFIED ROUTE",
+        needsReview: "NEEDS REVIEW",
+        stepBoard: "STEP 1: BOARD HERE",
+        stepRide: "STEP 2: RIDE & PASS-BY STOPS",
+        stepTransfer: "STEP 3: TRANSFER HUB",
+        stepBoardNext: "STEP 4: BOARD NEXT RIDE",
+        stepGetOff: "FINAL STEP: GET OFF & WALK",
+        flagBtn: "Flag outdated info",
+        flagPrompt: "What needs to be updated on this route?",
+        flagPlaceholder: "Optional note (e.g., terminal moved to next corner)...",
+        flagSubmit: "SUBMIT ROUTE REPORT",
+        sameTitle: "You are already at this location.",
+        sameDesc: "Pick a different starting point or destination above to view jeepney directions.",
+        noRouteTitle: "No verified connection found yet.",
+        noRouteDesc: "Try selecting a nearby major hub such as Jenra Mall, Astro Park, HAU, or Pampang Market."
+    },
+    tl: {
+        subtitle: "GABAY SA COMMUTE SA ANGELES CITY",
+        originLabel: "SAAN KA GALING / ORIGIN",
+        destLabel: "SAAN KA PUPUNTA / DESTINATION",
+        swapBtn: "PALIT",
+        presetsHeading: "MADALAS NA BIYAHE & RECENT",
+        mapHeader: "MAPA NG BIYAHE",
+        centerMap: "IGITNA",
+        expandMap: "PALAKIHIN",
+        collapseMap: "PALIITIN",
+        navFinder: "Hanap Ruta",
+        navDir: "Kulay ng Jeep (11)",
+        dirTitle: "Gabay sa Kulay ng Jeep sa Angeles",
+        dirDesc: "Tingnan ang kulay ng jeep at signboard sa harap bago sumakay. Pindutin ang ruta para gamitin.",
+        useRoute: "Gamitin ang Rutang Ito",
+        directRide: "ISANG SAKAY LANG (DIRECT)",
+        oneTransfer: "MAY ISANG LIPAT (1 TRANSFER)",
+        verified: "VERIFIED ROUTE",
+        needsReview: "FOR REVIEW",
+        stepBoard: "HAKBANG 1: DITO SUMAKAY",
+        stepRide: "HAKBANG 2: SAKYAN & MADADAANAN",
+        stepTransfer: "HAKBANG 3: BUMABA AT LUMIPAT",
+        stepBoardNext: "HAKBANG 4: SUMAKAY ULIT",
+        stepGetOff: "HULING HAKBANG: BUMABA DITO",
+        flagBtn: "I-report kung mali",
+        flagPrompt: "Ano ang kailangang i-update sa rutang ito?",
+        flagPlaceholder: "Dagdag na detalye (hal. lumipat ang sakayan)...",
+        flagSubmit: "IPADALA ANG REPORT",
+        sameTitle: "Nandito ka na sa destinasyon mo.",
+        sameDesc: "Pumili ng ibang panggagalingan o pupuntahan sa itaas para makita ang sakay.",
+        noRouteTitle: "Wala pang verified route para rito.",
+        noRouteDesc: "Subukang pumili ng malapit na terminal gaya ng Jenra Mall, Astro Park, HAU, o Pampang Market."
+    }
+};
+
+/**
+ * ============================================================================
+ * 3. INITIALIZATION & LEAFLET + OPENSTREETMAP SETUP
+ * ============================================================================
+ */
+window.onload = function () {
+    populateLocationDropdowns();
+    restoreSavedState();
+    initLeafletMap();
+    renderPresetsStrip();
+    renderDirectoryView();
+    runRouteSearch();
+};
+
+function getLandmarkById(id) {
+    return SAKAY_KULIAT_DATA.landmarks.find(l => l.id === id);
+}
+
+function populateLocationDropdowns() {
+    const originSel = document.getElementById("origin-select");
+    const destSel = document.getElementById("dest-select");
+
+    SAKAY_KULIAT_DATA.landmarks.forEach(lm => {
+        const optA = document.createElement("option");
+        optA.value = lm.id;
+        optA.textContent = lm.name;
+        originSel.appendChild(optA);
+
+        const optB = document.createElement("option");
+        optB.value = lm.id;
+        optB.textContent = lm.name;
+        destSel.appendChild(optB);
+    });
+
+    originSel.value = "sm-clark";
+    destSel.value = "hau";
+}
+
+function restoreSavedState() {
+    try {
+        const savedLang = localStorage.getItem("sakaykuliat_lang");
+        if (savedLang === "en" || savedLang === "tl") {
+            currentLang = savedLang;
+        }
+        const savedTrip = JSON.parse(localStorage.getItem("sakaykuliat_last_trip") || "null");
+        const validIds = new Set(SAKAY_KULIAT_DATA.landmarks.map(lm => lm.id));
+        if (savedTrip && validIds.has(savedTrip.origin) && validIds.has(savedTrip.dest)) {
+            document.getElementById("origin-select").value = savedTrip.origin;
+            document.getElementById("dest-select").value = savedTrip.dest;
+        }
+    } catch (e) {}
+    applyLanguageLabels();
+}
+
+function initLeafletMap() {
+    mapInstance = L.map("kuliat-map", {
+        zoomControl: true,
+        attributionControl: true
+    }).setView([15.1480, 120.5900], 13);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+    }).addTo(mapInstance);
+
+    mapLayerGroup = L.layerGroup().addTo(mapInstance);
+}
+
+function centerRouteMap() {
+    if (mapInstance && currentBounds) {
+        mapInstance.fitBounds(currentBounds, { padding: [32, 32] });
+    }
+}
+
+function toggleMapSize() {
+    const mapEl = document.getElementById("kuliat-map");
+    const btn = document.getElementById("btn-expand-map");
+    const t = UI_STRINGS[currentLang];
+    mapEl.classList.toggle("expanded");
+    btn.textContent = mapEl.classList.contains("expanded") ? t.collapseMap : t.expandMap;
+    setTimeout(() => {
+        if (mapInstance) {
+            mapInstance.invalidateSize();
+            centerRouteMap();
+        }
+    }, 220);
+}
+
+/**
+ * ============================================================================
+ * 4. LANGUAGE TOGGLE & VIEW NAVIGATION
+ * ============================================================================
+ */
+function toggleLanguage() {
+    currentLang = currentLang === "en" ? "tl" : "en";
+    try {
+        localStorage.setItem("sakaykuliat_lang", currentLang);
+    } catch (e) {}
+    applyLanguageLabels();
+    renderDirectoryView();
+    runRouteSearch();
+}
+
+function applyLanguageLabels() {
+    const t = UI_STRINGS[currentLang];
+    document.getElementById("lang-badge").textContent = currentLang === "en" ? "EN" : "TAGLISH";
+    document.getElementById("header-subtitle").textContent = t.subtitle;
+    document.getElementById("label-origin").textContent = t.originLabel;
+    document.getElementById("label-dest").textContent = t.destLabel;
+    document.getElementById("btn-swap-text").textContent = t.swapBtn;
+    document.getElementById("presets-heading").textContent = t.presetsHeading;
+    document.getElementById("map-header-text").textContent = t.mapHeader;
+    document.getElementById("btn-center-map").textContent = t.centerMap;
+    const isExpanded = document.getElementById("kuliat-map").classList.contains("expanded");
+    document.getElementById("btn-expand-map").textContent = isExpanded ? t.collapseMap : t.expandMap;
+    document.getElementById("nav-finder-text").textContent = t.navFinder;
+    document.getElementById("nav-dir-text").textContent = t.navDir;
+    document.getElementById("dir-title").textContent = t.dirTitle;
+    document.getElementById("dir-desc").textContent = t.dirDesc;
+}
+
+function switchView(viewName) {
+    const finderView = document.getElementById("view-finder");
+    const dirView = document.getElementById("view-directory");
+    const tabFinder = document.getElementById("tab-finder");
+    const tabDir = document.getElementById("tab-directory");
+
+    if (viewName === "finder") {
+        finderView.classList.remove("hidden");
+        dirView.classList.add("hidden");
+        tabFinder.classList.add("active");
+        tabDir.classList.remove("active");
+        setTimeout(() => {
+            if (mapInstance) {
+                mapInstance.invalidateSize();
+                centerRouteMap();
+            }
+        }, 100);
+    } else {
+        finderView.classList.add("hidden");
+        dirView.classList.remove("hidden");
+        tabDir.classList.add("active");
+        tabFinder.classList.remove("active");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/**
+ * ============================================================================
+ * 5. PRESETS & RECENT SEARCHES (localStorage)
+ * ============================================================================
+ */
+function isValidLandmarkId(id) {
+    return typeof id === "string" && SAKAY_KULIAT_DATA.landmarks.some(lm => lm.id === id);
+}
+
+function getSafeRecentSearches() {
+    try {
+        const stored = JSON.parse(localStorage.getItem("sakaykuliat_recents") || "[]");
+        if (!Array.isArray(stored)) return [];
+
+        const seen = new Set();
+        return stored.filter(item => {
+            if (!item || !isValidLandmarkId(item.origin) || !isValidLandmarkId(item.dest) || item.origin === item.dest) return false;
+            const key = `${item.origin}|${item.dest}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        }).slice(0, 3).map(item => {
+            const origin = getLandmarkById(item.origin);
+            const dest = getLandmarkById(item.dest);
+            return {
+                origin: item.origin,
+                dest: item.dest,
+                label: `${origin.shortName} → ${dest.shortName}`
+            };
+        });
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveRecentSearch(originId, destId) {
+    if (!isValidLandmarkId(originId) || !isValidLandmarkId(destId) || originId === destId) return;
+    try {
+        localStorage.setItem("sakaykuliat_last_trip", JSON.stringify({ origin: originId, dest: destId }));
+        const key = `${originId}|${destId}`;
+        const recents = getSafeRecentSearches().filter(item => `${item.origin}|${item.dest}` !== key);
+        recents.unshift({ origin: originId, dest: destId });
+        localStorage.setItem("sakaykuliat_recents", JSON.stringify(recents.slice(0, 3)));
+    } catch (e) {
+        // The app remains usable when browser storage is unavailable.
+    }
+}
+
+function renderPresetsStrip() {
+    const strip = document.getElementById("preset-strip");
+    if (!strip) return;
+    strip.replaceChildren();
+
+    const recents = getSafeRecentSearches();
+    const recentKeys = new Set(recents.map(item => `${item.origin}|${item.dest}`));
+
+    // Build buttons with DOM APIs; never interpolate stored values into HTML.
+    recents.forEach(item => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "preset-chip recent-chip";
+        button.textContent = item.label;
+        button.addEventListener("click", () => applyPreset(item.origin, item.dest));
+        strip.appendChild(button);
+    });
+
+    POPULAR_PRESETS.forEach(preset => {
+        if (recentKeys.has(`${preset.origin}|${preset.dest}`)) return;
+        if (!isValidLandmarkId(preset.origin) || !isValidLandmarkId(preset.dest)) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "preset-chip";
+        button.textContent = preset.label;
+        button.addEventListener("click", () => applyPreset(preset.origin, preset.dest));
+        strip.appendChild(button);
+    });
+}
+
+function applyPreset(originId, destId) {
+    if (!isValidLandmarkId(originId) || !isValidLandmarkId(destId)) return;
+    document.getElementById("origin-select").value = originId;
+    document.getElementById("dest-select").value = destId;
+    onLocationChange();
+}
+
+function swapLocations() {
+    const originSel = document.getElementById("origin-select");
+    const destSel = document.getElementById("dest-select");
+    const temp = originSel.value;
+    originSel.value = destSel.value;
+    destSel.value = temp;
+    onLocationChange();
+}
+
+function onLocationChange() {
+    const originId = document.getElementById("origin-select").value;
+    const destId = document.getElementById("dest-select").value;
+    saveRecentSearch(originId, destId);
+    renderPresetsStrip();
+    runRouteSearch();
+}
+
+/**
+ * ============================================================================
+ * 6. ROUTE-MATCHING ENGINE (DIRECT & 1-TRANSFER MULTI-MODAL CONNECTIONS)
+ * ============================================================================
+ */
+function computeConnections(originId, destId) {
+    if (originId === destId) {
+        return { status: "same", options: [] };
+    }
+
+    const directOptions = [];
+    const transferOptions = [];
+
+    // 1. Check Direct Single-Vehicle Routes
+    SAKAY_KULIAT_DATA.routes.forEach(route => {
+        if (route.stops.includes(originId) && route.stops.includes(destId)) {
+            directOptions.push({
+                isDirect: true,
+                legs: [
+                    { route: route, boardId: originId, alightId: destId }
+                ]
+            });
+        }
+    });
+
+    // Prefer Jeepney direct options before Tricycle direct options
+    directOptions.sort((a, b) => {
+        if (a.legs[0].route.transportType === "Jeepney" && b.legs[0].route.transportType !== "Jeepney") return -1;
+        if (a.legs[0].route.transportType !== "Jeepney" && b.legs[0].route.transportType === "Jeepney") return 1;
+        return 0;
+    });
+
+    // 2. If no direct jeepney exists, compute 1-Transfer Connections
+    const hasDirectJeep = directOptions.some(o => o.legs[0].route.transportType === "Jeepney");
+    if (!hasDirectJeep) {
+        const firstLegCandidates = SAKAY_KULIAT_DATA.routes.filter(r => r.stops.includes(originId));
+        const secondLegCandidates = SAKAY_KULIAT_DATA.routes.filter(r => r.stops.includes(destId));
+
+        firstLegCandidates.forEach(r1 => {
+            secondLegCandidates.forEach(r2 => {
+                if (r1.routeId === r2.routeId) return;
+                // Find shared transfer hubs (prioritizing major hubs like Jenra, HAU, Astro Park, Pampang)
+                const sharedStops = r1.stops.filter(s => r2.stops.includes(s) && s !== originId && s !== destId);
+                if (sharedStops.length > 0) {
+                    const preferredHubOrder = ["jenra-mall", "hau", "astro-park", "pampang-market", "holy-rosary", "nepo-mart", "city-hall"];
+                    sharedStops.sort((a, b) => {
+                        const idxA = preferredHubOrder.indexOf(a);
+                        const idxB = preferredHubOrder.indexOf(b);
+                        return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+                    });
+
+                    const hubId = sharedStops[0];
+                    transferOptions.push({
+                        isDirect: false,
+                        transferHubId: hubId,
+                        legs: [
+                            { route: r1, boardId: originId, alightId: hubId },
+                            { route: r2, boardId: hubId, alightId: destId }
+                        ]
+                    });
+                }
+            });
+        });
+    }
+
+    // Deduplicate transfer options by route pair
+    const uniqueTransfers = [];
+    const seenPairs = new Set();
+    transferOptions.forEach(opt => {
+        const pairKey = `${opt.legs[0].route.routeId}->${opt.legs[1].route.routeId}`;
+        if (!seenPairs.has(pairKey)) {
+            seenPairs.add(pairKey);
+            uniqueTransfers.push(opt);
+        }
+    });
+
+    const combined = [...directOptions, ...uniqueTransfers].slice(0, 2);
+    return {
+        status: combined.length > 0 ? "found" : "none",
+        options: combined
+    };
+}
+
+/**
+ * ============================================================================
+ * 7. MAP RENDERING (LEAFLET + BLOCK MARKERS A / T / B)
+ * ============================================================================
+ */
+function updateMapForJourney(originId, destId, primaryOption) {
+    if (!mapInstance || !mapLayerGroup) return;
+    mapLayerGroup.clearLayers();
+
+    const makeBlockMarker = (letter, bgColor, textColor = "#FFFFFF") => {
+        return L.divIcon({
+            className: "kuliat-block-pin",
+            html: `<div style="background:${bgColor};color:${textColor};width:28px;height:28px;border:2px solid #1A1A1A;box-shadow:2px 2px 0 #1A1A1A;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:13px;">${letter}</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+        });
+    };
+
+    const originLm = getLandmarkById(originId);
+    const destLm = getLandmarkById(destId);
+
+    if (!primaryOption) {
+        if (originLm) {
+            L.marker(originLm.coords, { icon: makeBlockMarker("A", "#008542") })
+                .bindPopup(`<strong>${originLm.name}</strong>`)
+                .addTo(mapLayerGroup);
+            mapInstance.setView(originLm.coords, 15);
+            currentBounds = L.latLngBounds([originLm.coords, originLm.coords]);
+        }
+        return;
+    }
+
+    const boundsPoints = [];
+
+    primaryOption.legs.forEach((leg, idx) => {
+        const r = leg.route;
+        const boardLm = getLandmarkById(leg.boardId);
+        const alightLm = getLandmarkById(leg.alightId);
+
+        // Build polyline points between boardId and alightId using route stops
+        const startStopIdx = r.stops.indexOf(leg.boardId);
+        const endStopIdx = r.stops.indexOf(leg.alightId);
+        let segmentStopIds = [];
+
+        if (startStopIdx !== -1 && endStopIdx !== -1) {
+            segmentStopIds = startStopIdx <= endStopIdx
+                ? r.stops.slice(startStopIdx, endStopIdx + 1)
+                : r.stops.slice(endStopIdx, startStopIdx + 1).reverse();
+        } else {
+            segmentStopIds = [leg.boardId, leg.alightId];
+        }
+
+        const latLngs = segmentStopIds
+            .map(id => getLandmarkById(id)?.coords)
+            .filter(Boolean);
+
+        if (latLngs.length >= 2) {
+            // Outer dark outline for high contrast on white/yellow/beige jeepney lines
+            L.polyline(latLngs, {
+                color: "#1A1A1A",
+                weight: 8,
+                opacity: 0.85,
+                dashArray: r.transportType === "Tricycle" ? "8, 8" : null
+            }).addTo(mapLayerGroup);
+
+            // Inner official jeepney color line
+            L.polyline(latLngs, {
+                color: r.colorHex,
+                weight: 5,
+                opacity: 1,
+                dashArray: r.transportType === "Tricycle" ? "8, 8" : null
+            })
+            .bindPopup(`<strong>${r.colorName} ${r.transportType}</strong><br>${r.signboardLabel}`)
+            .addTo(mapLayerGroup);
+
+            latLngs.forEach(pt => boundsPoints.push(pt));
+        }
+
+        // Pin A: Origin
+        if (idx === 0 && boardLm) {
+            L.marker(boardLm.coords, { icon: makeBlockMarker("A", "#008542", "#FFFFFF") })
+                .bindPopup(`<strong>BOARD (A): ${boardLm.name}</strong><br>Ride ${r.colorName} ${r.transportType}`)
+                .addTo(mapLayerGroup);
+        }
+
+        // Pin T: Transfer Hub
+        if (!primaryOption.isDirect && idx === 0 && alightLm) {
+            L.marker(alightLm.coords, { icon: makeBlockMarker("T", "#FCD116", "#1A1A1A") })
+                .bindPopup(`<strong>TRANSFER (T): ${alightLm.name}</strong><br>Switch to ${primaryOption.legs[1].route.colorName} ${primaryOption.legs[1].route.transportType}`)
+                .addTo(mapLayerGroup);
+        }
+
+        // Pin B: Final Destination
+        if (idx === primaryOption.legs.length - 1 && alightLm) {
+            L.marker(alightLm.coords, { icon: makeBlockMarker("B", "#CE1126", "#FFFFFF") })
+                .bindPopup(`<strong>GET OFF (B): ${alightLm.name}</strong>`)
+                .addTo(mapLayerGroup);
+        }
+    });
+
+    if (boundsPoints.length > 0) {
+        currentBounds = L.latLngBounds(boundsPoints);
+        mapInstance.fitBounds(currentBounds, { padding: [34, 34] });
+    }
+}
+
+/**
+ * ============================================================================
+ * 8. RENDER STEP-BY-STEP COMMUTER JOURNEY CARDS
+ * ============================================================================
+ */
+function runRouteSearch() {
+    const originId = document.getElementById("origin-select").value;
+    const destId = document.getElementById("dest-select").value;
+    const container = document.getElementById("journey-results-container");
+    const t = UI_STRINGS[currentLang];
+
+    const result = computeConnections(originId, destId);
+
+    if (result.status === "same") {
+        updateMapForJourney(originId, destId, null);
+        container.innerHTML = `
+            <div class="journey-card">
+                <div class="journey-body">
+                    <h2 class="step-headline">${t.sameTitle}</h2>
+                    <p style="font-size:14px;color:#374151;">${t.sameDesc}</p>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    if (result.status === "none") {
+        updateMapForJourney(originId, destId, null);
+        container.innerHTML = `
+            <div class="journey-card">
+                <div class="journey-body">
+                    <h2 class="step-headline">${t.noRouteTitle}</h2>
+                    <p style="font-size:14px;color:#374151;">${t.noRouteDesc}</p>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    updateMapForJourney(originId, destId, result.options[0]);
+
+    let html = "";
+    result.options.forEach((opt, optionIndex) => {
+        const primaryRoute = opt.legs[0].route;
+        const isVerified = opt.legs.every(l => l.route.verificationStatus === "Verified");
+        const cardUid = `card-${optionIndex}-${Date.now()}`;
+
+        html += `
+            <article class="journey-card">
+                <div class="journey-card-header">
+                    <span class="journey-type-pill">
+                        ${opt.isDirect ? t.directRide : t.oneTransfer}
+                    </span>
+                    <span class="verified-pill ${isVerified ? "is-verified" : "needs-review"}">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+                            ${isVerified
+                                ? '<polyline points="20 6 9 17 4 12"></polyline>'
+                                : '<line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>'
+                            }
+                        </svg>
+                        <span>${isVerified ? t.verified : t.needsReview}</span>
+                    </span>
+                </div>
+
+                <div class="journey-body">
+                    <!-- Physical Laminated Jeepney Signboard Placard -->
+                    ${renderSignboardPlate(primaryRoute)}
+
+                    <!-- Vertical Transit Strip Timeline -->
+                    <div class="timeline-list">
+                        ${renderTimelineSteps(opt)}
+                    </div>
+                </div>
+
+                <div class="journey-footer">
+                    <span class="route-id-code">${opt.legs.map(l => l.route.routeId).join(" + ")}</span>
+                    <button type="button" class="flag-btn" onclick="toggleFeedbackDrawer('${cardUid}')">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                            <line x1="4" y1="22" x2="4" y2="15"></line>
+                        </svg>
+                        <span>${t.flagBtn}</span>
+                    </button>
+                </div>
+
+                <!-- Inline Route Feedback Form -->
+                <div id="drawer-${cardUid}" class="feedback-drawer">
+                    <label style="font-size:13px;font-weight:700;">${t.flagPrompt}</label>
+                    <select id="issue-${cardUid}" class="feedback-select">
+                        <option value="Terminal or loading bay moved">Terminal or loading bay moved</option>
+                        <option value="Signboard label changed">Signboard label or route changed</option>
+                        <option value="Road rerouting">Temporary road rerouting</option>
+                        <option value="Drop-off landmark inaccurate">Drop-off landmark inaccurate</option>
+                    </select>
+                    <input type="text" id="note-${cardUid}" class="feedback-input" placeholder="${t.flagPlaceholder}">
+                    <button type="button" class="submit-flag-btn" onclick="submitFeedback('${cardUid}', '${opt.legs.map(l => l.route.routeId).join("+")}')">
+                        ${t.flagSubmit}
+                    </button>
+                </div>
+            </article>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function renderSignboardPlate(route) {
+    const modePrefix = route.transportType === "Jeepney"
+        ? `${route.colorName.toUpperCase()} JEEPNEY`
+        : "TODA TRICYCLE";
+
+    return `
+        <div class="signboard-plate" style="background-color:${route.colorHex};color:${route.textInk};">
+            <span class="signboard-rivet"></span>
+            <div class="signboard-text-wrap">
+                <span class="signboard-color-tag">${modePrefix}</span>
+                <div class="signboard-route-name">${route.signboardLabel}</div>
+            </div>
+            <span class="signboard-rivet"></span>
+        </div>
+    `;
+}
+
+function renderTimelineSteps(option) {
+    const t = UI_STRINGS[currentLang];
+    let stepsHtml = "";
+
+    option.legs.forEach((leg, legIdx) => {
+        const r = leg.route;
+        const boardLm = getLandmarkById(leg.boardId);
+        const alightLm = getLandmarkById(leg.alightId);
+        const isLastLeg = legIdx === option.legs.length - 1;
+
+        const boardInstruction = r.boardingPoints[leg.boardId]
+            ? r.boardingPoints[leg.boardId][currentLang]
+            : (currentLang === "en" ? `Board at ${boardLm.name}.` : `Sumakay sa ${boardLm.name}.`);
+
+        const alightInstruction = r.dropOffPoints[leg.alightId]
+            ? r.dropOffPoints[leg.alightId][currentLang]
+            : (currentLang === "en" ? `Get off at ${alightLm.name}.` : `Bumaba sa ${alightLm.name}.`);
+
+        // Extract intermediate pass-by stops
+        const i1 = r.stops.indexOf(leg.boardId);
+        const i2 = r.stops.indexOf(leg.alightId);
+        let intermediateIds = [];
+        if (i1 !== -1 && i2 !== -1) {
+            const slice = i1 < i2 ? r.stops.slice(i1 + 1, i2) : r.stops.slice(i2 + 1, i1).reverse();
+            intermediateIds = slice;
+        }
+
+        // STEP: BOARD
+        stepsHtml += `
+            <div class="timeline-step">
+                <div class="timeline-rail">
+                    <div class="step-node" style="background-color:#008542;color:#FFFFFF;">${legIdx === 0 ? "A" : "T"}</div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="step-content">
+                    <div class="step-kicker">${legIdx === 0 ? t.stepBoard : t.stepBoardNext}</div>
+                    <div class="step-headline">${boardLm.name}</div>
+                    <div class="step-detail-box">${boardInstruction}</div>
+                </div>
+            </div>
+        `;
+
+        // STEP: RIDE & PASS-BY LANDMARKS
+        const rideHeadline = currentLang === "en"
+            ? `Ride ${r.colorName} ${r.transportType} ("${r.signboardLabel}")`
+            : `Sakyan ang ${r.colorName} ${r.transportType} ("${r.signboardLabel}")`;
+
+        const passByHtml = intermediateIds.length > 0
+            ? `<div class="pass-by-stops">${intermediateIds.map(id => `<span class="stop-tag">Via ${getLandmarkById(id)?.shortName || id}</span>`).join("")}</div>`
+            : "";
+
+        stepsHtml += `
+            <div class="timeline-step">
+                <div class="timeline-rail">
+                    <div class="step-node" style="background-color:${r.colorHex};color:${r.textInk};">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+                    <div class="step-line" style="background-color:${r.colorHex};"></div>
+                </div>
+                <div class="step-content">
+                    <div class="step-kicker">${t.stepRide}</div>
+                    <div class="step-headline">${rideHeadline}</div>
+                    ${passByHtml}
+                </div>
+            </div>
+        `;
+
+        // STEP: TRANSFER OR FINAL DROP-OFF
+        stepsHtml += `
+            <div class="timeline-step">
+                <div class="timeline-rail">
+                    <div class="step-node" style="background-color:${isLastLeg ? "#CE1126" : "#FCD116"};color:${isLastLeg ? "#FFFFFF" : "#1A1A1A"};">
+                        ${isLastLeg ? "B" : "T"}
+                    </div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="step-content">
+                    <div class="step-kicker">${isLastLeg ? t.stepGetOff : t.stepTransfer}</div>
+                    <div class="step-headline">${alightLm.name}</div>
+                    <div class="step-detail-box">${alightInstruction}</div>
+                </div>
+            </div>
+        `;
+    });
+
+    return stepsHtml;
+}
+
+/**
+ * ============================================================================
+ * 9. VIEW 2: JEEPNEY COLOR DIRECTORY (ALL 11 OFFICIAL AC JEEPNEYS)
+ * ============================================================================
+ */
+function renderDirectoryView() {
+    const listEl = document.getElementById("directory-list");
+    const t = UI_STRINGS[currentLang];
+
+    // Filter only the 11 Jeepney routes
+    const jeepRoutes = SAKAY_KULIAT_DATA.routes.filter(r => r.transportType === "Jeepney");
+
+    let html = "";
+    jeepRoutes.forEach(route => {
+        const stopNames = route.stops.map(id => getLandmarkById(id)?.shortName || id);
+        const firstStop = route.stops[0];
+        const lastStop = route.stops[route.stops.length - 1];
+
+        html += `
+            <div class="directory-card">
+                ${renderSignboardPlate(route)}
+                <div style="font-size:14px;color:#374151;font-weight:700;">
+                    ${route.destinationLabel}
+                </div>
+                <div class="pass-by-stops">
+                    ${stopNames.map(name => `<span class="stop-tag">${name}</span>`).join("")}
+                </div>
+                <button type="button" class="use-route-btn" onclick="loadRouteFromDirectory('${firstStop}', '${lastStop}')">
+                    <span>${t.useRoute}</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </div>
+        `;
+    });
+
+    listEl.innerHTML = html;
+}
+
+function loadRouteFromDirectory(originId, destId) {
+    document.getElementById("origin-select").value = originId;
+    document.getElementById("dest-select").value = destId;
+    onLocationChange();
+    switchView("finder");
+}
+
+/**
+ * ============================================================================
+ * 10. INLINE FEEDBACK REPORTING & TOAST NOTIFICATIONS
+ * ============================================================================
+ */
+function toggleFeedbackDrawer(cardUid) {
+    const drawer = document.getElementById(`drawer-${cardUid}`);
+    if (drawer) {
+        drawer.classList.toggle("open");
+    }
+}
+
+function submitFeedback(cardUid, routeCode) {
+    const issueEl = document.getElementById(`issue-${cardUid}`);
+    const noteEl = document.getElementById(`note-${cardUid}`);
+    const drawer = document.getElementById(`drawer-${cardUid}`);
+    if (!issueEl || !noteEl || !drawer) return;
+
+    const allowedIssues = new Set([
+        "Terminal or loading bay moved",
+        "Signboard label changed",
+        "Road rerouting",
+        "Drop-off landmark inaccurate"
+    ]);
+    const issue = allowedIssues.has(issueEl.value) ? issueEl.value : "Other";
+    const note = String(noteEl.value || "").trim().slice(0, 500);
+
+    try {
+        const stored = JSON.parse(localStorage.getItem("sakaykuliat_reports") || "[]");
+        const reports = Array.isArray(stored) ? stored : [];
+        reports.push({
+            routeCode: String(routeCode).slice(0, 100),
+            issue,
+            note,
+            submittedAt: new Date().toISOString()
+        });
+        // Keep storage bounded; reports remain on this browser/device only.
+        localStorage.setItem("sakaykuliat_reports", JSON.stringify(reports.slice(-50)));
+        drawer.classList.remove("open");
+        noteEl.value = "";
+        showToast(currentLang === "en"
+            ? "Feedback saved on this device only; it has not been sent."
+            : "Nai-save lang sa device na ito; hindi pa naipapadala.");
+    } catch (e) {
+        showToast(currentLang === "en"
+            ? "Could not save feedback in this browser."
+            : "Hindi ma-save ang feedback sa browser na ito.");
+    }
+}
+
+function showToast(message) {
+    const banner = document.getElementById("toast-banner");
+    document.getElementById("toast-text").textContent = message;
+    banner.style.display = "inline-flex";
+    setTimeout(() => {
+        banner.style.display = "none";
+    }, 3000);
+}
+</script>
+</body>
+</html>
