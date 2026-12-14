@@ -1,6 +1,8 @@
 ## SakayKuliat ##
 +=+ A Commuter-Friendly Navigation App for Angeles City +=+
-Domain Name (if applicable): www.sakaykuliat.ph
+Domain Name (if applicable): 
+www.sakaykuliat.ph
+www.sakayangeles.ph
 
 +=+ How the route recommendation should work +=+
 1. User enters origin and destination
@@ -86,14 +88,14 @@ GOAL:
 - easy to understand
 - segmented with the main info
 
-Colors
+* Design Variables in CSS3 *
+sakay_kuliat.css
 
 <!-- Main  -->
 --surface-and-bg: hsl(40 25%, 96%);
 --route-card-colors: hsl(0, 0%, 100%);
 --border-color: hsl(220, 15%, 18%);
 --main-font: 'Atkinson Hyperlegible','DM Sans', sans-serif;
-
 
 <!-- Main Colors of Jeep -->
 --jeep-beige: #D8B480;     /* Main Gate - Friendship / Korea Town */
