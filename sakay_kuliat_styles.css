@@ -281,14 +281,14 @@ body  {
     min-width: 48px;
     min-height: 40px;
     padding: 0 12px;
-    background-color: var(--angeles-white);
+    background-color: var(--angeles-red);
     border: 2px solid var(--angeles-black);
     box-shadow: 2px 2px 0 var(--angeles-black);
     border-radius: 6px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 600;
-    color: var(--angeles-black);
+    color: var(--angeles-white);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -299,6 +299,7 @@ body  {
 .swap-btn:active  {
     transform: translate(2px, 2px);
     box-shadow: 0 0 0 var(--angeles-black);
+    background-color: var(--angeles-blue);
 }
 
 /* Popular and recent trips */
