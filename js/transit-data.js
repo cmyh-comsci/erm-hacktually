@@ -1,21 +1,20 @@
 // Landmarks and routes: the Angeles City transit network
 const SAKAY_KULIAT_DATA = {
     landmarks: [
-        { id: "sm-clark", name: "SM City Clark / Main Gate", shortName: "SM Clark", coords: [15.1674, 120.5802] },
-        { id: "astro-park", name: "Astro Park / Checkpoint", shortName: "Astro Park", coords: [15.1642, 120.5878] },
-        { id: "dau-terminal", name: "Dau Terminal", shortName: "Dau Terminal", coords: [15.1768, 120.5891] },
-        { id: "friendship", name: "Friendship Highway / Korea Town", shortName: "Friendship", coords: [15.1618, 120.5562] },
-        { id: "marisol", name: "Marisol / Ninoy Aquino", shortName: "Marisol", coords: [15.1541, 120.5925] },
-        { id: "auf", name: "Angeles University Foundation (AUF)", shortName: "AUF", coords: [15.1456, 120.5948] },
-        { id: "hau", name: "Holy Angel University (HAU)", shortName: "HAU", coords: [15.1332, 120.5901] },
-        { id: "holy-rosary", name: "Holy Rosary Parish Church", shortName: "Holy Rosary", coords: [15.1346, 120.5878] },
-        { id: "jenra-mall", name: "Jenra Mall / Miranda", shortName: "Jenra Mall", coords: [15.1361, 120.5912] },
-        { id: "nepo-mart", name: "Nepo Mart / Quad", shortName: "Nepo Mart", coords: [15.1319, 120.5885] },
-        { id: "pampang-market", name: "Pampang Public Market", shortName: "Pampang Market", coords: [15.1415, 120.5798] },
-        { id: "city-hall", name: "Angeles City Hall", shortName: "City Hall", coords: [15.1585, 120.6088] },
-        { id: "marquee-mall", name: "Marquee Mall", shortName: "Marquee Mall", coords: [15.1614, 120.6095] },
-        { id: "sm-telabastagan", name: "SM City Telabastagan", shortName: "SM Telabastagan", coords: [15.1118, 120.6012] },
-        { id: "villa-teresa", name: "Villa Teresa / L&S", shortName: "Villa Teresa", coords: [15.1255, 120.5842] }
+        { id: "sm-clark", name: "SM City Clark / Main Gate", shortName: "SM Clark", coords: [15.1685, 120.5802] },
+        { id: "astro-park", name: "Astro Park / Checkpoint", shortName: "Astro Park", coords: [15.1685, 120.5866] },
+        { id: "friendship", name: "Friendship Highway / Korea Town", shortName: "Friendship", coords: [15.1627, 120.5548] },
+        { id: "marisol", name: "Marisol / Ninoy Aquino", shortName: "Marisol", coords: [15.1536, 120.5980] },
+        { id: "auf", name: "Angeles University Foundation (AUF)", shortName: "AUF", coords: [15.1452, 120.5944] },
+        { id: "hau", name: "Holy Angel University (HAU)", shortName: "HAU", coords: [15.1331, 120.5900] },
+        { id: "holy-rosary", name: "Holy Rosary Parish Church", shortName: "Holy Rosary", coords: [15.1343, 120.5903] },
+        { id: "jenra-mall", name: "Jenra Mall / Miranda", shortName: "Jenra Mall", coords: [15.1406, 120.5882] },
+        { id: "nepo-mart", name: "Nepo Mart / Quad", shortName: "Nepo Mart", coords: [15.1350, 120.5886] },
+        { id: "pampang-market", name: "Pampang Public Market", shortName: "Pampang Market", coords: [15.1497, 120.5821] },
+        { id: "city-hall", name: "Angeles City Hall", shortName: "City Hall", coords: [15.1656, 120.6078] },
+        { id: "marquee-mall", name: "Marquee Mall", shortName: "Marquee Mall", coords: [15.1631, 120.6097] },
+        { id: "sm-telabastagan", name: "SM City Telabastagan", shortName: "SM Telabastagan", coords: [15.1202, 120.5993] },
+        { id: "villa-teresa", name: "Villa Teresa / L&S", shortName: "Villa Teresa", coords: [15.1206, 120.5966] }
     ],
     routes: [
         {
@@ -77,12 +76,12 @@ const SAKAY_KULIAT_DATA = {
             verificationStatus: "Needs Review"
         },
         {
-            routeId: "JEEP-LAVENDER-04", transportType: "Jeepney", colorName: "Lavender", colorHex: "#8E7CC3", textInk: "#FFFFFF",
+            routeId: "JEEP-PURPLE-04", transportType: "Jeepney", colorName: "Purple", colorHex: "#8E7CC3", textInk: "#FFFFFF",
             signboardLabel: "SM - C'POINT - HOLY - HI'WAY",
             destinationLabel: "SM - C'Point - Holy - Hi'way",
             stops: ["sm-clark", "astro-park", "marisol", "auf", "jenra-mall", "hau", "holy-rosary"],
             boardingPoints: {
-                "sm-clark": { en: "Board at SM City Clark Transport Terminal (Lavender jeep lane).", tl: "Sumakay sa SM City Clark Transport Terminal (hanay ng Lavender jeep)." },
+                "sm-clark": { en: "Board at SM City Clark Transport Terminal (PURPLE jeep lane).", tl: "Sumakay sa SM City Clark Transport Terminal (hanay ng PURPLE jeep)." },
                 "astro-park": { en: "Wait at Astro Park / Checkpoint loading shed.", tl: "Mag-abang sa waiting shed sa Astro Park / Checkpoint." },
                 "auf": { en: "Board at AUF footbridge along MacArthur Highway.", tl: "Sumakay sa AUF footbridge sa MacArthur Highway." },
                 "hau": { en: "Wait along Sto. Rosario St. in front of HAU.", tl: "Mag-abang sa Sto. Rosario St. sa tapat ng HAU." }

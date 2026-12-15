@@ -4,10 +4,10 @@ let mapInstance = null;
 let mapLayerGroup = null;
 let currentBounds = null;
 
-window.onload = function () {
+window.onload = async function () {
     populateLocationDropdowns();
     restoreSavedState();
-    initLeafletMap();
+    await initLeafletMap();
     renderPresetsStrip();
     renderDirectoryView();
     runRouteSearch();
