@@ -3,7 +3,6 @@ const SAKAY_KULIAT_DATA = {
     landmarks: [
         { id: "sm-clark", name: "SM City Clark / Main Gate", shortName: "SM Clark", coords: [15.1685, 120.5802] },
         { id: "astro-park", name: "Astro Park / Checkpoint", shortName: "Astro Park", coords: [15.1685, 120.5866] },
-        { id: "dau-terminal", name: "Dau Terminal", shortName: "Dau Terminal", coords: [15.1776, 120.5894] },
         { id: "friendship", name: "Friendship Highway / Korea Town", shortName: "Friendship", coords: [15.1627, 120.5548] },
         { id: "marisol", name: "Marisol / Ninoy Aquino", shortName: "Marisol", coords: [15.1536, 120.5980] },
         { id: "auf", name: "Angeles University Foundation (AUF)", shortName: "AUF", coords: [15.1452, 120.5944] },
