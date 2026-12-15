@@ -14,10 +14,7 @@ const ROUTE_GEOJSON_MAP = {
     "JEEP-PINK-11": "capaya"
 };
 
-let mapInstance = null;
-let mapLayerGroup = null;
 let geojsonData = {}; // Raw GeoJSON data by geojsonId
-let currentBounds = null;
 
 function initLeafletMap() {
     if (typeof L === "undefined") {
