@@ -97,9 +97,7 @@ function runRouteSearch() {
 }
 
 function renderSignboardPlate(route) {
-    const modePrefix = route.transportType === "Jeepney"
-        ? `${route.colorName.toUpperCase()} JEEPNEY`
-        : "TODA TRICYCLE";
+    const modePrefix = `${route.colorName.toUpperCase()} JEEPNEY`;
 
     return `
         <div class="signboard-plate" style="background-color:${route.colorHex};color:${route.textInk};">

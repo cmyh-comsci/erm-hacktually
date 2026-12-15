@@ -19,6 +19,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
     
+    <!-- Leaflet map styles -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
     <!-- APP STYLES -->
     <link rel="stylesheet" href="sakay_kuliat_styles.css">
 </head>
@@ -34,11 +38,7 @@
         <div class="brand-lockup">
             <div class="brand-emblem" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
-                    <!--
-                    Icons:
-                    - Bus: https://iconmonstr.com/bus-1-svg/
-                    - Swap: https://iconmonstr.com/swap-1-svg/
-                    -->
+                    <!-- Jeepney-style transit emblem; swap icon reference retained below. -->
                     <rect x="4" y="5" width="16" height="12" rx="1"></rect>
                     <path d="M4 11h16"></path>
                     <path d="M8 5V3h8v2"></path>
@@ -163,6 +163,9 @@
     </div>
 </div>
 
+<!-- Leaflet must load before route-map.js initializes the map. -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="sakay_kuliat_js/app-init.js"></script>
 <script src="sakay_kuliat_js/color-directory.js"></script>
 <script src="sakay_kuliat_js/journey-view.js"></script>

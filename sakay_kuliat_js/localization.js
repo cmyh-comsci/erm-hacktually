@@ -14,7 +14,7 @@ const UI_STRINGS = {
         navFinder: "Route Finder",
         navDir: "Jeepney Colors (11)",
         dirTitle: "Angeles City Jeepney Color Guide",
-        dirDesc: "Match the body color and windshield signboard of the jeepney before boarding. Tap any route to load its stops.",
+        dirDesc: "Match the body color and windshield signboard before boarding. Tap a route to load its stops. Route details are pending local verification.",
         useRoute: "Use This Route in Finder",
         directRide: "DIRECT RIDE (1 VEHICLE)",
         oneTransfer: "1 TRANSFER REQUIRED",
@@ -31,8 +31,8 @@ const UI_STRINGS = {
         flagSubmit: "SUBMIT ROUTE REPORT",
         sameTitle: "You are already at this location.",
         sameDesc: "Pick a different starting point or destination above to view jeepney directions.",
-        noRouteTitle: "No verified connection found yet.",
-        noRouteDesc: "Try selecting a nearby major hub such as Jenra Mall, Astro Park, HAU, or Pampang Market."
+        noRouteTitle: "No jeepney connection found in the current route data.",
+        noRouteDesc: "Try another listed landmark. Route coverage is limited to the jeepney routes currently included in this guide."
     },
     tl: {
         subtitle: "GABAY SA COMMUTE SA ANGELES CITY",
@@ -47,7 +47,7 @@ const UI_STRINGS = {
         navFinder: "Humanap ng Ruta",
         navDir: "Kulay ng Jeep (11)",
         dirTitle: "Gabay sa Kulay ng Jeep sa Angeles",
-        dirDesc: "Tingnan ang kulay ng jeep at signboard sa harap bago sumakay. Pindutin ang ruta para gamitin.",
+        dirDesc: "Tingnan ang kulay ng jeep at signboard bago sumakay. Pindutin ang ruta para makita ang mga hintuan. Kailangan pang beripikahin ang mga detalye ng ruta sa lokal na sources.",
         useRoute: "Gamitin ang Rutang Ito",
         directRide: "ISANG SAKAY LANG (DIRECT)",
         oneTransfer: "MAY ISANG LIPAT (1 TRANSFER)",
@@ -64,8 +64,8 @@ const UI_STRINGS = {
         flagSubmit: "IPADALA ANG REPORT",
         sameTitle: "Nandito ka na sa destinasyon mo.",
         sameDesc: "Pumili ng ibang panggagalingan o pupuntahan sa itaas para makita ang sakay.",
-        noRouteTitle: "Wala pang verified route para rito.",
-        noRouteDesc: "Subukang pumili ng malapit na terminal gaya ng Jenra Mall, Astro Park, HAU, o Pampang Market."
+        noRouteTitle: "Walang jeepney connection sa kasalukuyang route data.",
+        noRouteDesc: "Subukan ang ibang landmark. Limitado ang sakop sa mga jeepney route na nakalista sa gabay na ito."
     }
 };
 

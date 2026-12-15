@@ -9,7 +9,7 @@ Includes: the <style> block and HTML markup
 
 # 2. Transit Network Data #
 `transit-data.js`
-This is the app's local database. It holds 15 landmarks with coordinates, and 12 routes (11 jeepney and 1 tricycle) with stops, boarding and drop-off instructions, and verification status.
+This is the app's local database. It holds 15 landmarks with coordinates, and 11 jeepney route records with stops, boarding and drop-off instructions, and verification status.
 
 Includes: `SAKAY_KULIAT_DATA`, `getLandmarkById()`
 
@@ -40,7 +40,7 @@ Includes: `POPULAR_PRESETS, isValidLandmarkId(), getSafeRecentSearches(), saveRe
 # 7. Route-Matching Engine #
 `route-engine.js`
 
-This serves as the core logic of the application. It prioritizes direct jeepney rides and, if no direct route is available, searches for connections requiring one transfer. It returns a maximum of two journey options.
+This serves as the core logic of the application. It matches direct jeepney rides in the listed stop order and searches for one-transfer connections that follow the stop order on both route legs. It returns a maximum of two journey options.
 
 Includes: `computeConnections()`
 
@@ -71,3 +71,5 @@ Includes: `renderDirectoryView()`, `loadRouteFromDirectory()`, `switchView()`
 This allows users to report outdated route information through a feedback interface and displays a confirmation message after submission. Reports are stored locally in the user's browser and are not transmitted to an external server or received by the developers.
 
 Includes: `toggleFeedbackDrawer()`, `submitFeedback()`, `showToast()`
+
+**Route-data caution:** The supplied route records have no source references or verification dates, so the app marks them as `Needs Review`. Do not change these labels to `Verified` until each route has been checked against a credible local source and the source/date are recorded.

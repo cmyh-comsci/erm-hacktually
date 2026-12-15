@@ -1,5 +1,17 @@
 // Leaflet map
 function initLeafletMap() {
+    // Keep the rest of the app usable if the external map library cannot load.
+    if (typeof L === "undefined") {
+        const mapEl = document.getElementById("kuliat-map");
+        if (mapEl) {
+            mapEl.textContent = currentLang === "tl"
+                ? "Hindi ma-load ang mapa. Maaari mo pa ring gamitin ang mga nakasulat na direksyon."
+                : "The map could not load. You can still use the written route instructions.";
+            mapEl.setAttribute("role", "status");
+        }
+        return;
+    }
+
     mapInstance = L.map("kuliat-map", {
         zoomControl: true,
         attributionControl: true
@@ -90,7 +102,7 @@ function updateMapForJourney(originId, destId, primaryOption) {
                 color: "#1A1A1A",
                 weight: 8,
                 opacity: 0.85,
-                dashArray: r.transportType === "Tricycle" ? "8, 8" : null
+                dashArray: null
             }).addTo(mapLayerGroup);
 
             // Inner jeepney color line
@@ -98,7 +110,7 @@ function updateMapForJourney(originId, destId, primaryOption) {
                 color: r.colorHex,
                 weight: 5,
                 opacity: 1,
-                dashArray: r.transportType === "Tricycle" ? "8, 8" : null
+                dashArray: null
             })
             .bindPopup(`<strong>${r.colorName} ${r.transportType}</strong><br>${r.signboardLabel}`)
             .addTo(mapLayerGroup);

@@ -3,7 +3,7 @@ const SAKAY_KULIAT_DATA = {
     landmarks: [
         { id: "sm-clark", name: "SM City Clark / Main Gate", shortName: "SM Clark", coords: [15.1674, 120.5802] },
         { id: "astro-park", name: "Astro Park / Checkpoint", shortName: "Astro Park", coords: [15.1642, 120.5878] },
-        { id: "dau-terminal", name: "Dau Bus Terminal", shortName: "Dau Terminal", coords: [15.1768, 120.5891] },
+        { id: "dau-terminal", name: "Dau Terminal", shortName: "Dau Terminal", coords: [15.1768, 120.5891] },
         { id: "friendship", name: "Friendship Highway / Korea Town", shortName: "Friendship", coords: [15.1618, 120.5562] },
         { id: "marisol", name: "Marisol / Ninoy Aquino", shortName: "Marisol", coords: [15.1541, 120.5925] },
         { id: "auf", name: "Angeles University Foundation (AUF)", shortName: "AUF", coords: [15.1456, 120.5948] },
@@ -34,7 +34,7 @@ const SAKAY_KULIAT_DATA = {
                 "astro-park": { en: "Alight at Main Gate corner before Astro Park.", tl: "Bumaba sa kanto ng Main Gate bago mag-Astro Park." }
             },
             pathCoordinates: [[15.1674, 120.5802], [15.1642, 120.5878], [15.1631, 120.5680], [15.1618, 120.5562]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-GREY-02", transportType: "Jeepney", colorName: "Grey", colorHex: "#6E767D", textInk: "#FFFFFF",
@@ -55,7 +55,7 @@ const SAKAY_KULIAT_DATA = {
                 "astro-park": { en: "Alight at Astro Park / Checkpoint corner.", tl: "Bumaba sa kanto ng Astro Park / Checkpoint." }
             },
             pathCoordinates: [[15.1674, 120.5802], [15.1642, 120.5878], [15.1456, 120.5948], [15.1361, 120.5912], [15.1415, 120.5798]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-WHITE-03", transportType: "Jeepney", colorName: "White", colorHex: "#F4F4F0", textInk: "#1A1A1A",
@@ -74,7 +74,7 @@ const SAKAY_KULIAT_DATA = {
                 "astro-park": { en: "Alight at Checkpoint / Astro Park Balibago.", tl: "Bumaba sa Checkpoint / Astro Park Balibago." }
             },
             pathCoordinates: [[15.1642, 120.5878], [15.1541, 120.5925], [15.1346, 120.5878], [15.1332, 120.5901]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-LAVENDER-04", transportType: "Jeepney", colorName: "Lavender", colorHex: "#8E7CC3", textInk: "#FFFFFF",
@@ -94,7 +94,7 @@ const SAKAY_KULIAT_DATA = {
                 "sm-clark": { en: "Final drop-off at SM City Clark Terminal.", tl: "Bumaba sa SM City Clark Terminal." }
             },
             pathCoordinates: [[15.1674, 120.5802], [15.1642, 120.5878], [15.1541, 120.5925], [15.1456, 120.5948], [15.1361, 120.5912], [15.1332, 120.5901], [15.1346, 120.5878]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-STEEL-05", transportType: "Jeepney", colorName: "Steel", colorHex: "#5B7083", textInk: "#FFFFFF",
@@ -112,7 +112,7 @@ const SAKAY_KULIAT_DATA = {
                 "astro-park": { en: "Alight at Astro Park / Main Gate rotunda.", tl: "Bumaba sa Astro Park / Main Gate rotunda." }
             },
             pathCoordinates: [[15.1674, 120.5802], [15.1642, 120.5878], [15.1768, 120.5891]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-GREEN-06", transportType: "Jeepney", colorName: "Green", colorHex: "#1E7E3E", textInk: "#FFFFFF",
@@ -131,7 +131,7 @@ const SAKAY_KULIAT_DATA = {
                 "jenra-mall": { en: "Alight near Jenra Mall / Plaridel St.", tl: "Bumaba malapit sa Jenra Mall / Plaridel St." }
             },
             pathCoordinates: [[15.1541, 120.5925], [15.1456, 120.5948], [15.1361, 120.5912], [15.1332, 120.5901], [15.1346, 120.5878], [15.1415, 120.5798]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-MAROON-07", transportType: "Jeepney", colorName: "Maroon", colorHex: "#80182C", textInk: "#FFFFFF",
@@ -147,7 +147,7 @@ const SAKAY_KULIAT_DATA = {
                 "friendship": { en: "Alight along Friendship Highway / Korea Town.", tl: "Bumaba sa Friendship Highway / Korea Town." }
             },
             pathCoordinates: [[15.1618, 120.5562], [15.1510, 120.5680], [15.1415, 120.5798]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-BLUE-08", transportType: "Jeepney", colorName: "Blue", colorHex: "#1D5BBF", textInk: "#FFFFFF",
@@ -167,7 +167,7 @@ const SAKAY_KULIAT_DATA = {
                 "marquee-mall": { en: "Final drop-off at Marquee Mall Transport Terminal.", tl: "Bumaba sa Marquee Mall Transport Terminal." }
             },
             pathCoordinates: [[15.1614, 120.6095], [15.1585, 120.6088], [15.1361, 120.5912], [15.1415, 120.5798]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-ORANGE-09", transportType: "Jeepney", colorName: "Orange", colorHex: "#D95D1E", textInk: "#FFFFFF",
@@ -204,7 +204,7 @@ const SAKAY_KULIAT_DATA = {
                 "sm-telabastagan": { en: "Alight in front of SM City Telabastagan.", tl: "Bumaba sa harap ng SM City Telabastagan." }
             },
             pathCoordinates: [[15.1118, 120.6012], [15.1255, 120.5842], [15.1332, 120.5901], [15.1346, 120.5878], [15.1361, 120.5912], [15.1415, 120.5798]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
         {
             routeId: "JEEP-PINK-11", transportType: "Jeepney", colorName: "Pink", colorHex: "#D6336C", textInk: "#FFFFFF",
@@ -220,29 +220,9 @@ const SAKAY_KULIAT_DATA = {
                 "city-hall": { en: "Alight near Angeles City Hall / Citicenter.", tl: "Bumaba malapit sa Angeles City Hall / Citicenter." }
             },
             pathCoordinates: [[15.1585, 120.6088], [15.1470, 120.5990], [15.1361, 120.5912]],
-            verificationStatus: "Verified"
+            verificationStatus: "Needs Review"
         },
-        {
-            routeId: "TRIC-TODA-12", transportType: "Tricycle", colorName: "TODA", colorHex: "#0F766E", textInk: "#FFFFFF",
-            signboardLabel: "NEPO / HAU / JENRA TODA",
-            destinationLabel: "Downtown Last-Mile Tricycle",
-            stops: ["jenra-mall", "hau", "holy-rosary", "nepo-mart", "villa-teresa"],
-            boardingPoints: {
-                "jenra-mall": { en: "Walk to the licensed TODA tricycle queue beside Jenra Mall.", tl: "Maglakad sa pila ng TODA tricycle sa tabi ng Jenra Mall." },
-                "hau": { en: "Hail a licensed tricycle outside HAU side gate.", tl: "Pumara ng tricycle sa labas ng side gate ng HAU." },
-                "holy-rosary": { en: "Board at the TODA stand near Holy Rosary Church.", tl: "Sumakay sa TODA stand malapit sa Holy Rosary Church." },
-                "nepo-mart": { en: "Board at Nepo Quad Tricycle Terminal beside 7-Eleven.", tl: "Sumakay sa Nepo Quad Tricycle Terminal sa tabi ng 7-Eleven." },
-                "villa-teresa": { en: "Hail a TODA tricycle inside Villa Teresa / L&S Subdivision.", tl: "Pumara ng TODA tricycle sa loob ng Villa Teresa / L&S Subdivision." }
-            },
-            dropOffPoints: {
-                "nepo-mart": { en: "Direct drop-off at Nepo Mart / Nepo Quad entrance.", tl: "Ibaba ka mismo sa entrance ng Nepo Mart / Nepo Quad." },
-                "hau": { en: "Direct drop-off at Holy Angel University gate.", tl: "Ibaba ka mismo sa gate ng Holy Angel University." },
-                "villa-teresa": { en: "Direct drop-off inside Villa Teresa / L&S Subdivision.", tl: "Ibaba ka mismo sa loob ng Villa Teresa / L&S Subdivision." },
-                "jenra-mall": { en: "Drop-off at Jenra Mall / Miranda St.", tl: "Bumaba sa Jenra Mall / Miranda St." }
-            },
-            pathCoordinates: [[15.1361, 120.5912], [15.1346, 120.5878], [15.1332, 120.5901], [15.1319, 120.5885], [15.1255, 120.5842]],
-            verificationStatus: "Verified"
-        }
+
     ]
 };
 
