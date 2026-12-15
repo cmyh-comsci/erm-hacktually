@@ -1,29 +1,46 @@
-# THIS BRANCH MIGHT BE DISPOSED (TOO COMPLEX WITH CURRENT MAIN AND ATTEMPT TO BACKEND IMPLEMENTATION.)
-will save/keep here for reference
-
 # SakayKuliat
 
-**SakayKuliat** is a jeepney route guide for selected landmarks in Angeles City, Pampanga. It helps commuters explore the route records currently included in the project and view step-by-step boarding, riding, transfer, and drop-off guidance.
+**SakayKuliat** is a jeepney route guide for selected landmarks in Angeles City, Pampanga. It helps commuters identify jeepney colors and signboards, find direct or one-transfer routes, and follow step-by-step boarding, riding, transfer, and drop-off guidance.
 
-> **Route-data notice:** This is a prototype with a limited, locally maintained route dataset. Route records in the supplied dataset do not include verifiable source references or verification dates, so they are marked **Needs Review** in the application. Confirm route colors, signboards, terminals, stop order, and current service with local transport authorities or operators before relying on the information for travel. The map visualizes the listed landmarks and stop sequence; it is not an authoritative GPS trace of the road actually travelled.
+> **Route-data notice:** This is a prototype with a limited, locally maintained route dataset. The GeoJSON files and route records are not authoritative live transit data. Route colors, signboards, service coverage, stop locations, and road geometry should be confirmed with local transport authorities or operators before relying on the information for travel.
 
 ## Current Features
 
-- **Jeepney Route Directory** — Browse 11 jeepney route records by listed body color and signboard.
-- **Journey Finder** — Select an origin and destination and view direct or one-transfer options when the ordered route data supports them.
-- **Step-by-Step Guidance** — View boarding points, route signboards, intermediate listed stops, transfer points, and drop-off guidance.
-- **Interactive Map** — View route-stop connections with Leaflet and OpenStreetMap. The line connects listed stop coordinates and should be treated as a visual guide, not verified road geometry.
+- **GeoJSON route matching** — Matches the selected landmark coordinates to the nearest points on the supplied Jeepney route geometries.
+- **Direct route search** — Finds routes where both the origin and destination are within the route proximity threshold.
+- **One-transfer routing** — Finds a first route near the origin and a second route near the destination when the two route geometries are close enough for a walking transfer.
+- **Projected map guidance** — Draws the matched portion of the GeoJSON route and places markers at the projected boarding, transfer, and drop-off points.
+- **Jeepney Route Directory** — Browse 11 Jeepney route records by body color and listed signboard.
+- **Step-by-Step Guidance** — View boarding instructions, route signboards, intermediate listed stops, transfer guidance, and drop-off instructions.
+- **Interactive Map** — View route geometry with Leaflet and OpenStreetMap tiles.
 - **English / Filipino Interface** — Switch the interface language.
 - **Recent Searches and Route Feedback** — Save recent selections locally and record route feedback in the browser. Feedback is not sent to a server.
 
+## Routing Behavior
+
+The route engine uses the selected landmarks as coordinate inputs and does not require the user to select a stop directly.
+
+1. Load the mapped GeoJSON route files before the initial search.
+2. Project the origin and destination coordinates onto each route line.
+3. Keep the nearest projection for each route and measure its distance from the landmark.
+4. Return the best direct routes when both projections are within 750 meters of the same route line.
+5. If no direct route exists, compare route pairs and accept a transfer when the two route geometries are within 350 meters.
+6. Return at most two route options and no more than one transfer.
+
+The route engine is implemented in `js/route-engine.js`. GeoJSON files are mapped to route IDs in `js/route-map-geojson.js`.
+
 ## Limitations
 
-- Jeepneys only; tricycle and bus routing are not included.
-- Coverage is limited to the landmarks and 11 jeepney route records in the local dataset.
-- No live vehicle tracking, live traffic, live service alerts, fare calculation, nearest-terminal GPS detection, or offline map-tile caching.
-- A route result means that the local dataset contains a matching ordered stop sequence; it does not guarantee that a jeepney is currently operating that route.
-- One-way stop order is assumed by the route-matching engine. Reverse-direction trips are not inferred.
+- Jeepney routing is based on the supplied local GeoJSON and landmark data; it is not a live road-network or public-transit service.
+- Only direct trips and trips with one transfer are supported.
+- Origin and destination matching uses a 750-meter proximity threshold.
+- Transfer matching uses a 350-meter walking-distance threshold.
+- A route without a mapped GeoJSON file cannot be selected by the geometry-based matcher. Steel Jeepney currently has no mapped GeoJSON geometry.
+- Coverage is limited to the landmarks and 11 Jeepney route records in the local dataset.
+- No live vehicle tracking, live traffic, live service alerts, fare calculation, nearest-terminal GPS detection, or offline map-tile caching is included.
+- GeoJSON lines may contain sparse points or straight segments because the map renders the supplied geometry as-is.
 - Leaflet map tiles require an internet connection.
+- Route records and verification labels do not guarantee that a Jeepney is currently operating a route.
 
 ## Technology Stack
 
@@ -33,39 +50,76 @@ will save/keep here for reference
 | Styling | CSS3 |
 | Application logic | Vanilla JavaScript |
 | Map | Leaflet 1.9.4 + OpenStreetMap tiles |
-| Local data and preferences | JavaScript route data + browser localStorage |
+| Route geometry | Local GeoJSON `LineString` and `MultiLineString` files |
+| Local data and preferences | JavaScript route data + browser `localStorage` |
+| Validation | Node.js syntax checks + assert-based GeoJSON smoke test |
 
 ## Project Structure
 
 ```text
-erm-hacktually-main/
+hackathon/
 ├── index.html
 ├── sakay_kuliat_styles.css
-├── sakay_kuliat_js/
-│   ├── app-init.js
-│   ├── color-directory.js
-│   ├── journey-view.js
-│   ├── localization.js
-│   ├── route-engine.js
-│   ├── route-feedback.js
-│   ├── route-map.js
-│   ├── transit-data.js
-│   ├── trip-selector.js
-│   └── trip-shortcuts.js
+├── js/
+│   ├── app-init.js              # Shared state and startup sequence
+│   ├── color-directory.js       # Jeepney color directory
+│   ├── journey-view.js          # Journey cards and step-by-step instructions
+│   ├── localization.js          # English/Filipino interface strings
+│   ├── route-engine.js          # GeoJSON projection and route matching
+│   ├── route-feedback.js        # Local route feedback form
+│   ├── route-map-geojson.js     # Active Leaflet map and GeoJSON rendering
+│   ├── route-map.js             # Legacy stop-coordinate map implementation
+│   ├── transit-data.js           # Landmarks and route metadata
+│   ├── trip-selector.js          # Location dropdown behavior
+│   └── trip-shortcuts.js         # Popular and recent trip shortcuts
+├── data/
+│   ├── balibago.geojson
+│   ├── capaya.geojson
+│   ├── carmenville.geojson
+│   ├── checkpoint-hau.geojson
+│   ├── friendship.geojson
+│   ├── hensonville.geojson
+│   ├── marisol.geojson
+│   ├── pampang.geojson
+│   ├── pandan.geojson
+│   ├── sapangbato.geojson
+│   └── yellow-pampang.geojson
+├── icons/
+├── route-geojson-smoke.test.js
 ├── app_func_notes.md
+├── index_classes_id.md
+├── js/js_explainer.md
 ├── speaker_notes.md
 └── README.md
 ```
 
+`route-map-geojson.js` is the active map implementation referenced by `index.html`. `route-map.js` is retained as a legacy stop-coordinate implementation for reference and is not loaded by the active page.
+
 ## Run Locally
 
-Run from this directory using a local static server:
+Run the application from the project directory using a local static server:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. The Leaflet library and OpenStreetMap tiles are loaded from the internet.
+Then open:
+
+```text
+http://localhost:8000
+```
+
+The Leaflet library and OpenStreetMap tiles are loaded from the internet. A local static server is required because the browser must fetch the GeoJSON files over HTTP.
+
+## Validation
+
+Run the routing smoke test from the project directory:
+
+```bash
+node route-geojson-smoke.test.js
+```
+
+The test checks point-to-line projection, direct route selection, one-transfer selection, no-route handling, and the Yellow Pampang GeoJSON mapping.
 
 ## Team
 
