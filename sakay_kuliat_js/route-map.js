@@ -36,7 +36,8 @@ function toggleMapSize() {
 // "You Are Here" and "Drop-Off" map labels
 const PIN_ICONS = {
     person: '<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://w3.org" aria-label="You are here"> <circle cx="24" cy="24" r="18" fill="#FCD116" fill-opacity="0.50" /><circle cx="24" cy="24" r="10" fill="#FCD116" fill-opacity="0.70" />circle cx="24" cy="24" r="6" fill="#FCD116" stroke="#FCD116" stroke-width="2.5" /></svg>',
-    pin: '<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://w3.org" aria-label="Destination"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z" fill="#EF4444" /></svg>'
+    pin: '<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://w3.org" aria-label="Destination"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z" fill="#EF4444" /></svg>',
+    transfer: '<svg width="70" height="70" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org" aria-label="Transfer Point"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C8.13401 2 5 5.13401 5 9C5 14.2 12 22 12 22C12 22 19 14.2 19 9C19 5.13401 15.866 2 12 2ZM10.5 6.5L8 9L10.5 11.5V10H14V8H10.5V6.5ZM13.5 13.5L16 11L13.5 8.5V10H10V12H13.5V13.5Z" fill="#EF4444"/></svg>'
 };
 
 function makeLabelMarker(text, icon, type) {
