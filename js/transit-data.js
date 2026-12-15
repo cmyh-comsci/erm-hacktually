@@ -76,12 +76,12 @@ const SAKAY_KULIAT_DATA = {
             verificationStatus: "Needs Review"
         },
         {
-            routeId: "JEEP-LAVENDER-04", transportType: "Jeepney", colorName: "Lavender", colorHex: "#8E7CC3", textInk: "#FFFFFF",
+            routeId: "JEEP-PURPLE-04", transportType: "Jeepney", colorName: "Purple", colorHex: "#8E7CC3", textInk: "#FFFFFF",
             signboardLabel: "SM - C'POINT - HOLY - HI'WAY",
             destinationLabel: "SM - C'Point - Holy - Hi'way",
             stops: ["sm-clark", "astro-park", "marisol", "auf", "jenra-mall", "hau", "holy-rosary"],
             boardingPoints: {
-                "sm-clark": { en: "Board at SM City Clark Transport Terminal (Lavender jeep lane).", tl: "Sumakay sa SM City Clark Transport Terminal (hanay ng Lavender jeep)." },
+                "sm-clark": { en: "Board at SM City Clark Transport Terminal (PURPLE jeep lane).", tl: "Sumakay sa SM City Clark Transport Terminal (hanay ng PURPLE jeep)." },
                 "astro-park": { en: "Wait at Astro Park / Checkpoint loading shed.", tl: "Mag-abang sa waiting shed sa Astro Park / Checkpoint." },
                 "auf": { en: "Board at AUF footbridge along MacArthur Highway.", tl: "Sumakay sa AUF footbridge sa MacArthur Highway." },
                 "hau": { en: "Wait along Sto. Rosario St. in front of HAU.", tl: "Mag-abang sa Sto. Rosario St. sa tapat ng HAU." }
