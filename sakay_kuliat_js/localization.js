@@ -32,7 +32,9 @@ const UI_STRINGS = {
         sameTitle: "You are already at this location.",
         sameDesc: "Pick a different starting point or destination above to view jeepney directions.",
         noRouteTitle: "No jeepney connection found in the current route data.",
-        noRouteDesc: "Try another listed landmark. Route coverage is limited to the jeepney routes currently included in this guide."
+        noRouteDesc: "Try another listed landmark. Route coverage is limited to the jeepney routes currently included in this guide.",
+        originLabel: "You are here",
+        destLabel: "Drop-off"
     },
     tl: {
         subtitle: "GABAY SA COMMUTE SA ANGELES CITY",
@@ -65,7 +67,9 @@ const UI_STRINGS = {
         sameTitle: "Nandito ka na sa destinasyon mo.",
         sameDesc: "Pumili ng ibang panggagalingan o pupuntahan sa itaas para makita ang sakay.",
         noRouteTitle: "Walang jeepney connection sa kasalukuyang route data.",
-        noRouteDesc: "Subukan ang ibang landmark. Limitado ang sakop sa mga jeepney route na nakalista sa gabay na ito."
+        noRouteDesc: "Subukan ang ibang landmark. Limitado ang sakop sa mga jeepney route na nakalista sa gabay na ito.",
+        originLabel: "Narito ka",
+        destLabel: "Babaan"
     }
 };
 
@@ -95,4 +99,5 @@ function applyLanguageLabels() {
     document.getElementById("nav-dir-text").textContent = t.navDir;
     document.getElementById("dir-title").textContent = t.dirTitle;
     document.getElementById("dir-desc").textContent = t.dirDesc;
+    
 }

@@ -35,8 +35,8 @@ function toggleMapSize() {
 
 // "You Are Here" and "Drop-Off" map labels
 const PIN_ICONS = {
-    person: '<circle cx="12" cy="7" r="4"></circle><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"></path>',
-    pin: '<path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z"></path>'
+    person: '<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://w3.org" aria-label="You are here"> <circle cx="24" cy="24" r="18" fill="#FCD116" fill-opacity="0.50" /><circle cx="24" cy="24" r="10" fill="#FCD116" fill-opacity="0.70" />circle cx="24" cy="24" r="6" fill="#FCD116" stroke="#FCD116" stroke-width="2.5" /></svg>',
+    pin: '<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://w3.org" aria-label="Destination"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z" fill="#EF4444" /></svg>'
 };
 
 function makeLabelMarker(text, icon, type) {
@@ -44,7 +44,7 @@ function makeLabelMarker(text, icon, type) {
         className: "kuliat-label-pin",
         html: `<div class="map-label map-label-${type}">
                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${PIN_ICONS[icon]}</svg>
-                   <span>${text}</span>
+                   <span class="map-label-text map-label-${type}-text">${text}</span>
                </div>`,
         iconSize: [0, 0],
         popupAnchor: [0, -36]

@@ -360,6 +360,42 @@ body  {
 
 /* Map */
 
+/* Map labels: signboard style */
+.map-label {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 10px));
+    width: max-content;                 /* keeps the text on one line */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 7px 4px 3px;
+    font-family: var(--font-signboard);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--angeles-white);
+    border: 3px solid var(--angeles-black);
+    border-radius: 6px;
+    box-shadow: 3px 3px 0 var(--angeles-black);
+}
+.map-label svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+/* Pointer touching the exact spot */
+.map-label::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 12px solid transparent;
+    border-top-color: var(--angeles-black);
+    border-bottom: 0;
+}
+.map-label-here { background: var(--angeles-green); }
+.map-label-drop { background: var(--angeles-red); }
+
 .map-card  {
     background-color: var(--angeles-white);
     border: 2px solid var(--angeles-black);
