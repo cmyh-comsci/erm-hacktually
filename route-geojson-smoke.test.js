@@ -9,7 +9,7 @@ vm.createContext(context);
 
 ["transit-data.js", "route-map-geojson.js", "route-engine.js"].forEach(file => {
     vm.runInContext(
-        fs.readFileSync(path.join(root, "sakay_kuliat_js", file), "utf8"),
+        fs.readFileSync(path.join(root, "js", file), "utf8"),
         context,
         { filename: file }
     );
