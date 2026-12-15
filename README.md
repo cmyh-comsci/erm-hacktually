@@ -59,19 +59,20 @@ The route engine is implemented in `js/route-engine.js`. GeoJSON files are mappe
 ```text
 hackathon/
 ├── index.html
-├── sakay_kuliat_styles.css
+├── base.html
+├── css/
+│   └── sakay_kuliat_style.css
 ├── js/
 │   ├── app-init.js              # Shared state and startup sequence
 │   ├── color-directory.js       # Jeepney color directory
 │   ├── journey-view.js          # Journey cards and step-by-step instructions
 │   ├── localization.js          # English/Filipino interface strings
+│   ├── map.js                   # Active Leaflet map and GeoJSON rendering
 │   ├── route-engine.js          # GeoJSON projection and route matching
 │   ├── route-feedback.js        # Local route feedback form
-│   ├── route-map-geojson.js     # Active Leaflet map and GeoJSON rendering
-│   ├── route-map.js             # Legacy stop-coordinate map implementation
-│   ├── transit-data.js           # Landmarks and route metadata
-│   ├── trip-selector.js          # Location dropdown behavior
-│   └── trip-shortcuts.js         # Popular and recent trip shortcuts
+│   ├── transit-data.js          # Landmarks and route metadata
+│   ├── trip-selector.js         # Location dropdown behavior
+│   └── trip-shortcuts.js        # Popular and recent trip shortcuts
 ├── data/
 │   ├── balibago.geojson
 │   ├── capaya.geojson
@@ -83,17 +84,23 @@ hackathon/
 │   ├── pampang.geojson
 │   ├── pandan.geojson
 │   ├── sapangbato.geojson
-│   └── yellow-pampang.geojson
+│   ├── yellow-pampang.geojson
+│   └── latit_long_of_landscapes.md
 ├── icons/
-├── route-geojson-smoke.test.js
-├── app_func_notes.md
-├── index_classes_id.md
-├── js/js_explainer.md
-├── speaker_notes.md
+│   ├── sk_logo.png
+│   ├── destination.png
+│   └── you_are_here.png
+├── tests/
+│   └── route-geojson-smoke.test.js
+├── miscellaneous/
+│   ├── app_func_notes.md
+│   ├── index_classes_id.md
+│   ├── js_explainer.md
+│   └── speaker_notes.md
 └── README.md
 ```
 
-`route-map-geojson.js` is the active map implementation referenced by `index.html`. `route-map.js` is retained as a legacy stop-coordinate implementation for reference and is not loaded by the active page.
+`map.js` is the active map implementation referenced by `index.html`.
 
 ## Run Locally
 
@@ -106,8 +113,13 @@ python -m http.server 8000
 Then open:
 
 ```text
-http://localhost:8000
+http://localhost:8000/index.html
 ```
+
+## Access Online (GitHub Pages)
+'''bash
+https://cmyh-comsci.github.io/erm-hacktually/
+'''
 
 The Leaflet library and OpenStreetMap tiles are loaded from the internet. A local static server is required because the browser must fetch the GeoJSON files over HTTP.
 
