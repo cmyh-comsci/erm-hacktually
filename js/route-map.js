@@ -1,17 +1,5 @@
 // Leaflet map
 function initLeafletMap() {
-    // Keep the rest of the app usable if the external map library cannot load.
-    if (typeof L === "undefined") {
-        const mapEl = document.getElementById("kuliat-map");
-        if (mapEl) {
-            mapEl.textContent = currentLang === "tl"
-                ? "Hindi ma-load ang mapa. Maaari mo pa ring gamitin ang mga nakasulat na direksyon."
-                : "The map could not load. You can still use the written route instructions.";
-            mapEl.setAttribute("role", "status");
-        }
-        return;
-    }
-
     mapInstance = L.map("kuliat-map", {
         zoomControl: true,
         attributionControl: true
@@ -45,6 +33,25 @@ function toggleMapSize() {
     }, 220);
 }
 
+// "You Are Here" and "Drop-Off" map labels
+const PIN_ICONS = {
+    person: '<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://w3.org" aria-label="You are here"> <circle cx="24" cy="24" r="18" fill="#FCD116" fill-opacity="0.50" /><circle cx="24" cy="24" r="10" fill="#FCD116" fill-opacity="0.70" />circle cx="24" cy="24" r="6" fill="#FCD116" stroke="#FCD116" stroke-width="2.5" /></svg>',
+    pin: '<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://w3.org" aria-label="Destination"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z" fill="#EF4444" /></svg>',
+    transfer: '<svg width="70" height="70" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org" aria-label="Transfer Point"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C8.13401 2 5 5.13401 5 9C5 14.2 12 22 12 22C12 22 19 14.2 19 9C19 5.13401 15.866 2 12 2ZM10.5 6.5L8 9L10.5 11.5V10H14V8H10.5V6.5ZM13.5 13.5L16 11L13.5 8.5V10H10V12H13.5V13.5Z" fill="#EF4444"/></svg>'
+};
+
+function makeLabelMarker(text, icon, type) {
+    return L.divIcon({
+        className: "kuliat-label-pin",
+        html: `<div class="map-label map-label-${type}">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${PIN_ICONS[icon]}</svg>
+                   <span class="map-label-text map-label-${type}-text">${text}</span>
+               </div>`,
+        iconSize: [0, 0],
+        popupAnchor: [0, -36]
+    });
+}
+
 function updateMapForJourney(originId, destId, primaryOption) {
     if (!mapInstance || !mapLayerGroup) return;
     mapLayerGroup.clearLayers();
@@ -63,7 +70,7 @@ function updateMapForJourney(originId, destId, primaryOption) {
 
     if (!primaryOption) {
         if (originLm) {
-            L.marker(originLm.coords, { icon: makeBlockMarker("A", "#008542") })
+            L.marker(originLm.coords, { icon: makeLabelMarker("You Are Here", "person", "here") })
                 .bindPopup(`<strong>${originLm.name}</strong>`)
                 .addTo(mapLayerGroup);
             mapInstance.setView(originLm.coords, 15);
@@ -102,7 +109,7 @@ function updateMapForJourney(originId, destId, primaryOption) {
                 color: "#1A1A1A",
                 weight: 8,
                 opacity: 0.85,
-                dashArray: null
+                dashArray: r.transportType === "Tricycle" ? "8, 8" : null
             }).addTo(mapLayerGroup);
 
             // Inner jeepney color line
@@ -110,7 +117,7 @@ function updateMapForJourney(originId, destId, primaryOption) {
                 color: r.colorHex,
                 weight: 5,
                 opacity: 1,
-                dashArray: null
+                dashArray: r.transportType === "Tricycle" ? "8, 8" : null
             })
             .bindPopup(`<strong>${r.colorName} ${r.transportType}</strong><br>${r.signboardLabel}`)
             .addTo(mapLayerGroup);
@@ -120,8 +127,8 @@ function updateMapForJourney(originId, destId, primaryOption) {
 
         // Pin A: Origin
         if (idx === 0 && boardLm) {
-            L.marker(boardLm.coords, { icon: makeBlockMarker("A", "#008542", "#FFFFFF") })
-                .bindPopup(`<strong>BOARD (A): ${boardLm.name}</strong><br>Ride ${r.colorName} ${r.transportType}`)
+            L.marker(boardLm.coords, { icon: makeLabelMarker("You Are Here", "person", "here") })
+                .bindPopup(`<strong>YOU ARE HERE: ${boardLm.name}</strong><br>Ride ${r.colorName} ${r.transportType}`)
                 .addTo(mapLayerGroup);
         }
 
@@ -134,8 +141,8 @@ function updateMapForJourney(originId, destId, primaryOption) {
 
         // Pin B: Final Destination
         if (idx === primaryOption.legs.length - 1 && alightLm) {
-            L.marker(alightLm.coords, { icon: makeBlockMarker("B", "#CE1126", "#FFFFFF") })
-                .bindPopup(`<strong>GET OFF (B): ${alightLm.name}</strong>`)
+            L.marker(alightLm.coords, { icon: makeLabelMarker("Drop-Off", "pin", "drop") })
+                .bindPopup(`<strong>DROP-OFF: ${alightLm.name}</strong>`)
                 .addTo(mapLayerGroup);
         }
     });
