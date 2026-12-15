@@ -111,6 +111,43 @@ function renderSignboardPlate(route) {
     `;
 }
 
+function formatWalkingDistance(meters) {
+    if (!Number.isFinite(meters) || meters < 25) return "";
+    return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
+}
+
+function getBoardInstruction(route, leg, landmark) {
+    const knownInstruction = landmark && route.boardingPoints?.[landmark.id]?.[currentLang];
+    const distance = formatWalkingDistance(leg.boardDistance);
+    if (knownInstruction) {
+        return distance
+            ? `${knownInstruction} ${currentLang === "en" ? `Walk about ${distance} to the nearest route point.` : `Maglakad ng mga ${distance} papunta sa pinakamalapit na sakayan.`}`
+            : knownInstruction;
+    }
+    if (leg.boardId) {
+        return currentLang === "en"
+            ? `Walk about ${distance || "a short distance"} from ${landmark?.name || "your selected landmark"} to board this route.`
+            : `Maglakad ng mga ${distance || "kaunting distansya"} mula sa ${landmark?.name || "piniling landmark"} papunta sa rutang ito.`;
+    }
+    return currentLang === "en"
+        ? `Board the next ride at the nearest route point after the transfer (about ${distance || "a short walk"}).`
+        : `Sumakay sa susunod na jeep sa pinakamalapit na route point pagkatapos ng lipat (mga ${distance || "kaunting lakad"}).`;
+}
+
+function getAlightInstruction(route, leg, landmark, option, isLastLeg) {
+    const knownInstruction = landmark && route.dropOffPoints?.[landmark.id]?.[currentLang];
+    if (knownInstruction) return knownInstruction;
+    if (!isLastLeg) {
+        const transferDistance = formatWalkingDistance(option.transferDistance);
+        return currentLang === "en"
+            ? `Get off at the nearest transfer point, then walk about ${transferDistance || "a short distance"} to the next route.`
+            : `Bumaba sa pinakamalapit na transfer point, saka maglakad ng mga ${transferDistance || "kaunting distansya"} papunta sa susunod na ruta.`;
+    }
+    return currentLang === "en"
+        ? `Get off at the nearest route point, then walk to ${landmark?.name || "your destination"}.`
+        : `Bumaba sa pinakamalapit na route point, saka maglakad papunta sa ${landmark?.name || "destinasyon"}.`;
+}
+
 function renderTimelineSteps(option) {
     const t = UI_STRINGS[currentLang];
     let stepsHtml = "";
@@ -120,16 +157,12 @@ function renderTimelineSteps(option) {
         const boardLm = getLandmarkById(leg.boardId);
         const alightLm = getLandmarkById(leg.alightId);
         const isLastLeg = legIdx === option.legs.length - 1;
+        const boardLabel = boardLm?.name || (legIdx === 0 ? "Nearest route boarding point" : "Transfer boarding point");
+        const alightLabel = alightLm?.name || (isLastLeg ? "Nearest route drop-off point" : "Transfer point");
+        const boardInstruction = getBoardInstruction(r, leg, boardLm);
+        const alightInstruction = getAlightInstruction(r, leg, alightLm, option, isLastLeg);
 
-        const boardInstruction = r.boardingPoints[leg.boardId]
-            ? r.boardingPoints[leg.boardId][currentLang]
-            : (currentLang === "en" ? `Board at ${boardLm.name}.` : `Sumakay sa ${boardLm.name}.`);
-
-        const alightInstruction = r.dropOffPoints[leg.alightId]
-            ? r.dropOffPoints[leg.alightId][currentLang]
-            : (currentLang === "en" ? `Get off at ${alightLm.name}.` : `Bumaba sa ${alightLm.name}.`);
-
-        // Intermediate pass-by stops
+        // Intermediate pass-by stops remain useful when a route record has them.
         const i1 = r.stops.indexOf(leg.boardId);
         const i2 = r.stops.indexOf(leg.alightId);
         let intermediateIds = [];
@@ -147,7 +180,7 @@ function renderTimelineSteps(option) {
                 </div>
                 <div class="step-content">
                     <div class="step-kicker">${legIdx === 0 ? t.stepBoard : t.stepBoardNext}</div>
-                    <div class="step-headline">${boardLm.name}</div>
+                    <div class="step-headline">${boardLabel}</div>
                     <div class="step-detail-box">${boardInstruction}</div>
                 </div>
             </div>
@@ -191,7 +224,7 @@ function renderTimelineSteps(option) {
                 </div>
                 <div class="step-content">
                     <div class="step-kicker">${isLastLeg ? t.stepGetOff : t.stepTransfer}</div>
-                    <div class="step-headline">${alightLm.name}</div>
+                    <div class="step-headline">${alightLabel}</div>
                     <div class="step-detail-box">${alightInstruction}</div>
                 </div>
             </div>

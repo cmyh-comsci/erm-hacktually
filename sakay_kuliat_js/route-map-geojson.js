@@ -10,7 +10,7 @@ const ROUTE_GEOJSON_MAP = {
     "JEEP-MAROON-07": "sapangbato",
     "JEEP-BLUE-08": "pandan",
     "JEEP-ORANGE-09": "carmenville",
-    "JEEP-YELLOW-10": "pampang",
+    "JEEP-YELLOW-10": "yellow-pampang",
     "JEEP-PINK-11": "capaya"
 };
 
@@ -25,7 +25,7 @@ function initLeafletMap() {
                 : "The map could not load. You can still use the written route instructions.";
             mapEl.setAttribute("role", "status");
         }
-        return;
+        return Promise.resolve();
     }
 
     mapInstance = L.map("kuliat-map", {
@@ -33,16 +33,16 @@ function initLeafletMap() {
         attributionControl: true
     }).setView([15.1480, 120.5900], 13);
 
-    // Esri World Light Gray basemap
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-        attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
-        maxZoom: 16
+    // OpenStreetMap basemap
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
     }).addTo(mapInstance);
 
     mapLayerGroup = L.layerGroup().addTo(mapInstance);
 
-    // Preload all GeoJSON routes in background
-    loadAllGeoJSONRoutes();
+    // Route search waits for this promise before using GeoJSON geometry.
+    return loadAllGeoJSONRoutes();
 }
 
 async function loadAllGeoJSONRoutes() {
@@ -59,12 +59,13 @@ async function loadAllGeoJSONRoutes() {
     );
 
     results.forEach((result, i) => {
-        if (result.status === 'fulfilled') {
+        if (result.status === "fulfilled") {
             geojsonData[geojsonIds[i]] = result.value;
         } else {
-            console.warn('Failed to load GeoJSON route:', geojsonIds[i], result.reason);
+            console.warn("Failed to load GeoJSON route:", geojsonIds[i], result.reason);
         }
     });
+    return geojsonData;
 }
 
 function centerRouteMap() {
@@ -105,29 +106,38 @@ function getRouteColor(route) {
     return route.colorHex;
 }
 
-function addGeoJSONRouteToMap(route, leg, mapLayerGroup, boundsPoints) {
-    const geojsonId = ROUTE_GEOJSON_MAP[route.routeId];
-    if (!geojsonId || !geojsonData[geojsonId]) return false;
+function sliceGeoJSONLine(startProjection, endProjection) {
+    const coordinates = startProjection?.lineCoordinates;
+    if (!coordinates || coordinates !== endProjection?.lineCoordinates) return [];
 
-    const geojson = geojsonData[geojsonId];
-    const routeColor = route.colorHex;
+    const isReverse = startProjection.position > endProjection.position;
+    const start = isReverse ? endProjection : startProjection;
+    const end = isReverse ? startProjection : endProjection;
+    const latLngs = [start.point];
+
+    for (let i = start.segmentIndex + 1; i <= end.segmentIndex; i += 1) {
+        const coordinate = coordinates[i];
+        if (coordinate) latLngs.push([coordinate[1], coordinate[0]]);
+    }
+    latLngs.push(end.point);
+    return isReverse ? latLngs.reverse() : latLngs;
+}
+
+function addGeoJSONRouteToMap(route, leg, mapLayerGroup, boundsPoints) {
+    const latLngs = sliceGeoJSONLine(leg.boardProjection, leg.alightProjection);
+    if (latLngs.length < 2) return false;
 
     // Dark outline
-    L.geoJSON(geojson, {
-        style: () => ({ color: "#1A1A1A", weight: 8, opacity: 0.85 })
-    }).addTo(mapLayerGroup);
+    L.polyline(latLngs, { color: "#1A1A1A", weight: 8, opacity: 0.85 }).addTo(mapLayerGroup);
 
     // Inner colored line with popup
-    L.geoJSON(geojson, {
-        style: () => ({ color: routeColor, weight: 5, opacity: 1 }),
-        onEachFeature: (feature, layer) => {
-            layer.bindPopup(`<strong>${route.colorName} ${route.transportType}</strong><br>${route.signboardLabel}`);
-            const bounds = layer.getBounds();
-            boundsPoints.push(bounds.getSouthWest());
-            boundsPoints.push(bounds.getNorthEast());
-        }
-    }).addTo(mapLayerGroup);
+    L.polyline(latLngs, {
+        color: route.colorHex,
+        weight: 5,
+        opacity: 1
+    }).bindPopup(`<strong>${route.colorName} ${route.transportType}</strong><br>${route.signboardLabel}`).addTo(mapLayerGroup);
 
+    latLngs.forEach(point => boundsPoints.push(point));
     return true;
 }
 
@@ -156,49 +166,38 @@ function updateMapForJourney(originId, destId, primaryOption) {
         const boardLm = getLandmarkById(leg.boardId);
         const alightLm = getLandmarkById(leg.alightId);
 
-        // Try GeoJSON route first, fallback to pathCoordinates
+        // Route search supplies projected points; retain a landmark fallback for old data.
+        const boardPoint = leg.boardPoint || boardLm?.coords;
+        const alightPoint = leg.alightPoint || alightLm?.coords;
         const usedGeoJSON = addGeoJSONRouteToMap(r, leg, mapLayerGroup, boundsPoints);
 
-        if (!usedGeoJSON) {
-            // Fallback: pathCoordinates from transit-data.js
-            const startStopIdx = r.stops.indexOf(leg.boardId);
-            const endStopIdx = r.stops.indexOf(leg.alightId);
-            let segmentStopIds = [];
-            if (startStopIdx !== -1 && endStopIdx !== -1) {
-                segmentStopIds = startStopIdx <= endStopIdx
-                    ? r.stops.slice(startStopIdx, endStopIdx + 1)
-                    : r.stops.slice(endStopIdx, startStopIdx + 1).reverse();
-            } else {
-                segmentStopIds = [leg.boardId, leg.alightId];
-            }
-            const latLngs = segmentStopIds.map(id => getLandmarkById(id)?.coords).filter(Boolean);
-            if (latLngs.length >= 2) {
-                L.polyline(latLngs, { color: "#1A1A1A", weight: 8, opacity: 0.85 }).addTo(mapLayerGroup);
-                L.polyline(latLngs, { color: r.colorHex, weight: 5, opacity: 1 })
-                    .bindPopup(`<strong>${r.colorName} ${r.transportType}</strong><br>${r.signboardLabel}`)
-                    .addTo(mapLayerGroup);
-                latLngs.forEach(pt => boundsPoints.push(pt));
-            }
+        if (!usedGeoJSON && boardPoint && alightPoint) {
+            L.polyline([boardPoint, alightPoint], { color: "#1A1A1A", weight: 8, opacity: 0.85 }).addTo(mapLayerGroup);
+            L.polyline([boardPoint, alightPoint], { color: r.colorHex, weight: 5, opacity: 1 })
+                .bindPopup(`<strong>${r.colorName} ${r.transportType}</strong><br>${r.signboardLabel}`)
+                .addTo(mapLayerGroup);
+            boundsPoints.push(boardPoint, alightPoint);
         }
 
-        // Pin A: Origin
-        if (idx === 0 && boardLm) {
-            L.marker(boardLm.coords, { icon: makeBlockMarker("A", "#008542", "#FFFFFF") })
-                .bindPopup(`<strong>BOARD (A): ${boardLm.name}</strong><br>Ride ${r.colorName} ${r.transportType}`)
+        // Pin A: projected boarding point
+        if (idx === 0 && boardPoint) {
+            L.marker(boardPoint, { icon: makeBlockMarker("A", "#008542", "#FFFFFF") })
+                .bindPopup(`<strong>BOARD (A): ${originLm?.name || "Selected origin"}</strong><br>Ride ${r.colorName} ${r.transportType}`)
                 .addTo(mapLayerGroup);
         }
 
-        // Pin T: Transfer Hub
-        if (!primaryOption.isDirect && idx === 0 && alightLm) {
-            L.marker(alightLm.coords, { icon: makeBlockMarker("T", "#FCD116", "#1A1A1A") })
-                .bindPopup(`<strong>TRANSFER (T): ${alightLm.name}</strong><br>Switch to ${primaryOption.legs[1].route.colorName} ${primaryOption.legs[1].route.transportType}`)
+        // Pin T: walking transfer between the two projected route points
+        if (!primaryOption.isDirect && idx === 0 && primaryOption.transferPoint) {
+            L.marker(primaryOption.transferPoint, { icon: makeBlockMarker("T", "#FCD116", "#1A1A1A") })
+                .bindPopup(`<strong>TRANSFER (T)</strong><br>Walk to ${primaryOption.legs[1].route.colorName} ${primaryOption.legs[1].route.transportType}`)
                 .addTo(mapLayerGroup);
+            boundsPoints.push(primaryOption.transferPoint);
         }
 
-        // Pin B: Final Destination
-        if (idx === primaryOption.legs.length - 1 && alightLm) {
-            L.marker(alightLm.coords, { icon: makeBlockMarker("B", "#CE1126", "#FFFFFF") })
-                .bindPopup(`<strong>GET OFF (B): ${alightLm.name}</strong>`)
+        // Pin B: projected final destination point
+        if (idx === primaryOption.legs.length - 1 && alightPoint) {
+            L.marker(alightPoint, { icon: makeBlockMarker("B", "#CE1126", "#FFFFFF") })
+                .bindPopup(`<strong>GET OFF (B): ${destLm?.name || "Selected destination"}</strong>`)
                 .addTo(mapLayerGroup);
         }
     });
