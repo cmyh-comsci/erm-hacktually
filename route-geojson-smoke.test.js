@@ -47,7 +47,7 @@ assert.strictEqual(transfer.status, "found");
 assert.strictEqual(transfer.options[0].legs.length, 2, "distant endpoints should use at most one transfer");
 assert(transfer.options[0].transferDistance <= 350, "transfer should be within the walking threshold");
 
-const none = vm.runInContext("computeConnections('sm-telabastagan', 'friendship')", context);
+const none = vm.runInContext("computeConnections('dau-terminal', 'sm-telabastagan')", context);
 assert.strictEqual(none.status, "none", "points outside the supplied route coverage should have no route");
 
 console.log("GeoJSON routing smoke checks passed");
